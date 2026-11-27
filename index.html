@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mission Arc de Triomphe</title>
+<meta name="description" content="Escape game sur place à l'Arc de Triomphe : mémoire, citoyenneté, défense. Fonctionne hors ligne.">
+<meta name="theme-color" content="#0e1b3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mission Arc">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--nuit:#0e1b3d;--nuit2:#1b2f63;--pierre:#f5f0e4;--pierre2:#ebe3d0;--carte:#fffdf7;--bord:#d9cfb7;--or:#9a6e1c;--or2:#e3b64f;--bleu:#2446a3;--rouge:#c8283c;--ok:#1d7a4c;--okbg:#e3f4ea;--ko:#b3261e;--kobg:#fbe7e5;--txt:#1b2135;--mut:#5b6178;--ombre:0 6px 18px rgba(14,27,61,.12);--serif:Georgia,'Iowan Old Style','Times New Roman',serif;--sans:system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--pierre:#0d1530;--pierre2:#141d3d;--carte:#18223f;--bord:#2c3a66;--or:#e3b64f;--txt:#eef0f8;--mut:#a9b1cc;--okbg:#12362a;--kobg:#3b1a1a;--ombre:0 6px 18px rgba(0,0,0,.4);color-scheme:dark}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--pierre);color:var(--txt);font:17px/1.5 var(--sans);min-height:100vh;min-height:100dvh}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:.04em;line-height:1.2;margin:0 0 .5em}
+p{margin:.4em 0 .8em}
+.stripe{height:5px;background:linear-gradient(90deg,#2446a3 0 33.3%,#fff 33.3% 66.6%,#c8283c 66.6%)}
+header.top{position:sticky;top:0;z-index:20;background:var(--nuit);color:#fff;border-bottom:3px solid var(--or2);padding-top:env(safe-area-inset-top)}
+.top-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:8px 14px;min-height:56px}
+.top-in .ttl{flex:1;min-width:0;font-family:var(--serif);letter-spacing:.06em;text-transform:uppercase;font-size:.9rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-in .ttl small{display:block;font-family:var(--sans);text-transform:none;letter-spacing:0;opacity:.75;font-size:.72rem}
+.iconbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;min-width:44px;height:44px;font-size:1.2rem;cursor:pointer}
+.pill{background:var(--or2);color:#241800;font-weight:700;border-radius:999px;padding:4px 12px;font-size:.9rem;white-space:nowrap}
+main{max-width:760px;margin:0 auto;padding:16px 16px calc(40px + env(safe-area-inset-bottom))}
+.card{background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:16px;margin:0 0 14px;box-shadow:var(--ombre)}
+.card h2,.card h3{margin-top:0}
+.muted{color:var(--mut)}
+.small{font-size:.85rem}
+.center{text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:14px;background:var(--nuit);color:#fff;padding:12px 18px;min-height:48px;font-weight:700;cursor:pointer;text-decoration:none}
+.btn:active{transform:scale(.98)}
+.btn.or{background:linear-gradient(180deg,var(--or2),#c8962f);color:#241800}
+.btn.ghost{background:transparent;color:var(--txt);border:2px solid var(--bord)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:.9rem;border-radius:11px}
+.btn.block{display:flex;width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--bleu);text-decoration:underline;padding:6px 2px;cursor:pointer;font-size:.9rem}
+@media (prefers-color-scheme:dark){.link{color:#9db8ff}.btn:not(.or):not(.ghost){background:var(--nuit2)}}
+input[type=text],input[type=password],input[type=number],textarea,select{width:100%;border:2px solid var(--bord);border-radius:12px;background:var(--carte);padding:11px 12px;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:3px solid var(--or2);outline-offset:1px}
+label.f{display:block;font-weight:700;margin:12px 0 4px}
+.hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(circle at 50% 0%,var(--nuit2),var(--nuit) 70%);color:#fff;text-align:center;padding:26px 18px 22px;margin-bottom:14px;box-shadow:var(--ombre)}
+.hero:before{content:"";position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,255,255,.07) 0 7.5deg,transparent 7.5deg 15deg);pointer-events:none}
+.hero>*{position:relative}
+.hero svg{width:min(62%,250px);height:auto;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45))}
+.hero h1{font-size:clamp(1.5rem,6.4vw,2.3rem);text-transform:uppercase;letter-spacing:.1em;color:var(--or2);margin:.4em 0 .1em}
+.hero p{margin:0;opacity:.9}
+.tag{display:inline-block;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:2px 12px;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin-top:10px}
+.teamline{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 14px;border:1px solid var(--bord);border-radius:14px;background:var(--pierre2);margin-top:8px}
+.teamline b{display:block}
+.progress{height:12px;background:var(--pierre2);border:1px solid var(--bord);border-radius:99px;overflow:hidden}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--or2),#c8962f);border-radius:99px;transition:width .5s}
+.seals{display:flex;gap:8px;justify-content:center;margin:12px 0 4px}
+.seal{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:1.15rem;background:radial-gradient(circle at 35% 30%,#fff3c8,var(--or2) 45%,#a87a1e);color:#3a2800;border:3px solid #fff3c8;box-shadow:0 3px 8px rgba(0,0,0,.3),inset 0 -3px 6px rgba(0,0,0,.2)}
+.seal.off{background:var(--pierre2);color:var(--mut);border:3px dashed var(--bord);box-shadow:none;opacity:.8}
+.seal.big{width:96px;height:96px;font-size:2.1rem;margin:0 auto}
+.mcard{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--carte);border:1px solid var(--bord);border-radius:18px;padding:12px 14px;margin-bottom:10px;box-shadow:var(--ombre);cursor:pointer}
+.mcard .seal{flex:none}
+.mcard .mt{flex:1;min-width:0}
+.mcard .mt b{font-family:var(--serif);font-size:1.05rem;display:block}
+.mcard .mt small{color:var(--mut);display:block}
+.mcard.mine{border:2px solid var(--or2);background:linear-gradient(180deg,var(--carte),var(--pierre2))}
+.mcard.done{border-color:var(--ok)}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:2px 9px;background:var(--or2);color:#241800;margin-left:6px;vertical-align:middle}
+.badge.ok{background:var(--okbg);color:var(--ok)}
+.lock{background:linear-gradient(180deg,#1b2f63,#0e1b3d);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px;text-align:center}
+.lock.off{opacity:.55;filter:grayscale(.6)}
+.defi{background:var(--carte);border:1px solid var(--bord);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.defi.done{border-color:var(--ok)}
+.defi.bonus{border-style:dashed;border-color:var(--or)}
+.defi-h{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;padding:12px 14px;text-align:left;cursor:pointer}
+.defi-ic{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--pierre2);font-size:1.2rem}
+.defi.done .defi-ic{background:var(--ok);color:#fff;font-weight:700}
+.defi-t{flex:1;min-width:0}
+.defi-t b{display:block}
+.defi-t small{color:var(--mut)}
+.chev{transition:transform .2s;color:var(--mut)}
+.defi-h[aria-expanded=true] .chev{transform:rotate(180deg)}
+.defi-b{padding:2px 14px 14px;border-top:1px dashed var(--bord)}
+.q{font-weight:600;margin:12px 0}
+.opt{display:block;width:100%;text-align:left;background:var(--pierre);border:2px solid var(--bord);border-radius:14px;padding:12px 14px;margin:8px 0;min-height:48px;cursor:pointer}
+.opt.sel{border-color:var(--bleu);background:#e7ecfb;color:#13224f}
+.opt.bad{border-color:var(--ko);background:var(--kobg);text-decoration:line-through;opacity:.7;color:inherit}
+.opt.good{border-color:var(--ok);background:var(--okbg);color:inherit}
+.fb{margin-top:10px;border-radius:12px;padding:10px 12px;font-size:.95rem}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);color:var(--ok);border:1px solid var(--ok)}
+.fb.ko{background:var(--kobg);color:var(--ko);border:1px solid var(--ko)}
+.fb.info{background:var(--pierre2);border:1px solid var(--bord)}
+.hint{background:#fff6d6;color:#3a2f00;border-left:5px solid var(--or2);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+@media (prefers-color-scheme:dark){.hint{background:#3a3210;color:#ffeaa3}.opt.sel{background:#1f2f66;color:#fff}}
+.ord{display:flex;align-items:center;gap:8px;background:var(--pierre);border:2px solid var(--bord);border-radius:12px;padding:8px 10px;margin:6px 0}
+.ord span{flex:1}
+.ord .n{flex:none;width:28px;height:28px;border-radius:50%;background:var(--nuit);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.ord.good{border-color:var(--ok)}
+.ord button{border:1px solid var(--bord);background:var(--carte);border-radius:10px;width:40px;height:40px;cursor:pointer}
+.assoc{margin:10px 0}
+.assoc b{display:block;margin-bottom:4px}
+.photo-prev{width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:3px solid var(--or2);margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chip{border:2px solid var(--bord);background:var(--pierre);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer;min-height:42px}
+.chip.on{background:var(--nuit);color:#fff;border-color:var(--nuit)}
+.slots{min-height:64px;border:3px dashed var(--or2);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--pierre2);font-family:var(--serif);text-transform:uppercase;letter-spacing:.05em}
+.slots .chip{background:var(--or2);border-color:#c8962f;color:#241800}
+.steps{display:flex;gap:6px;margin-bottom:14px}
+.steps i{flex:1;height:8px;border-radius:99px;background:var(--bord)}
+.steps i.on{background:var(--or2)}
+.steps i.cur{background:var(--nuit)}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(5,10,25,.7);display:grid;place-items:center;padding:16px;overflow:auto}
+.modal>div{background:var(--carte);border-radius:20px;padding:20px;max-width:520px;width:100%;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);border-top:6px solid var(--or2)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(30px);background:var(--nuit);color:#fff;border-radius:99px;padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.fiche li{margin:.3em 0}
+.inscr{font-family:var(--serif);text-transform:uppercase;letter-spacing:.14em;text-align:center;font-size:1.25rem;line-height:1.7;padding:18px;border:3px double var(--or);border-radius:10px;background:var(--pierre2)}
+.flame{display:block;margin:6px auto;width:70px;height:90px;animation:flick 1.4s ease-in-out infinite alternate;transform-origin:50% 100%}
+@keyframes flick{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.07) rotate(2deg)}}
+@media (prefers-reduced-motion:reduce){.flame{animation:none}.progress i{transition:none}}
+.countdown{font-family:var(--serif);font-size:3rem;text-align:center;letter-spacing:.1em;color:var(--or)}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;margin:10px 0}
+.stat div{background:var(--pierre2);border-radius:14px;padding:10px 4px}
+.stat b{display:block;font-size:1.4rem;font-family:var(--serif)}
+.exp-canvas{width:100%;height:auto;border:1px solid var(--bord);border-radius:10px;background:#fff;box-shadow:var(--ombre)}
+table.tb{width:100%;border-collapse:collapse;font-size:.88rem}
+table.tb th,table.tb td{border-bottom:1px solid var(--bord);padding:6px 4px;text-align:left;vertical-align:top}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs .chip{min-height:38px;padding:5px 12px;font-size:.9rem}
+details{border:1px solid var(--bord);border-radius:12px;padding:8px 12px;margin:8px 0;background:var(--pierre)}
+summary{cursor:pointer;font-weight:700}
+.ans{background:var(--okbg);color:var(--ok);border-radius:8px;padding:4px 8px;display:inline-block;margin:2px 0;font-weight:600}
+
+
+.ou{background:#e8f0ff;border-left:5px solid var(--bleu);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.93rem;color:#13224f}
+@media (prefers-color-scheme:dark){.ou{background:#1b2a55;color:#dbe6ff}}
+.docbox{background:#fffef6;border:2px dashed var(--or);border-radius:12px;padding:10px 12px;margin:10px 0;color:#222}
+.docbox p{margin:.4em 0}
+.doclist{columns:2;margin:6px 0;padding-left:20px;font-size:.92rem}
+.docsvg{margin:8px 0;text-align:center}
+.axe{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--mut);margin:6px 0 4px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.axe i{flex:1;height:3px;background:linear-gradient(90deg,var(--bord),var(--or2));border-radius:3px}
+.frise{border:3px dashed var(--or2);border-radius:14px;padding:6px 8px;background:var(--pierre2);min-height:60px}
+.frise .ord{width:100%;text-align:left;cursor:pointer;font-size:.95rem}
+.frise .ord .x{color:var(--mut);font-size:.8rem}
+.ord.bad{border-color:var(--ko);background:var(--kobg)}
+.ordcard{display:block;width:100%;text-align:left;background:var(--carte);border:2px solid var(--bord);border-radius:12px;padding:10px 12px;margin:6px 0;min-height:48px;cursor:pointer;box-shadow:0 2px 0 var(--bord)}
+.zonehead{display:flex;gap:10px;align-items:center;color:#fff;border-radius:14px;padding:10px 12px;margin:16px 0 8px}
+.zonehead b{display:block}.zonehead small{opacity:.92;font-size:.8rem}
+.zonehead .zl{flex:none;width:34px;height:34px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;font-weight:800}
+.zchip{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:800;font-size:.72rem;margin-right:3px;vertical-align:middle}
+#print{display:none}
+.fpage{page-break-after:always;color:#111}
+.fpage h1{font-size:24pt}.fpage h2{font-size:16pt;color:#1b2f63}.fpage h3{font-size:13pt}
+.ftab{width:100%;border-collapse:collapse;font-size:9.5pt;margin:8px 0}.ftab th,.ftab td{border:1px solid #bbb;padding:4px 6px;text-align:left;vertical-align:top}
+.fdefi{border:1px solid #ccc;border-radius:6px;padding:6px 10px;margin:8px 0;break-inside:avoid;font-size:10.5pt}
+.fdefi p{margin:.3em 0}.fans{background:#e3f4ea;border-radius:6px;padding:4px 8px}.fnote{background:#f2ecd9;border-radius:6px;padding:4px 8px}
+@media print{body.printing{background:#fff}body.printing #app,body.printing #toast,body.printing .modal{display:none!important}body.printing #print{display:block}@page{size:A4;margin:14mm}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="print"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Cette application nécessite JavaScript.</noscript>
+<script>
+/* ============ DONNÉES DU JEU ============ */
+const ROLES=[
+ {id:'hist',nom:'Les historiens',emoji:'📜',mission:'m1',desc:'Vous remontez aux origines du monument.'},
+ {id:'sold',nom:'Les soldats et les batailles',emoji:'⚔️',mission:'m2',desc:'Vous décryptez les sculptures et les inscriptions.'},
+ {id:'gard',nom:'Les gardiens de la mémoire',emoji:'🕯️',mission:'m3',desc:'Vous enquêtez sur le Soldat inconnu et la Flamme.'},
+ {id:'cito',nom:'Les citoyens et la République',emoji:'🏛️',mission:'m4',desc:'Vous explorez les symboles et les cérémonies.'}
+];
+
+/* Les 5 espaces de la visite (d’après le livret de visite) */
+const ZONES={
+ A:{id:'A',nom:'Place & tunnel',emoji:'🚇',col:'#4f6190',desc:'Avant l’Arc : la place Charles-de-Gaulle et le tunnel piéton (entrées en haut des Champs-Élysées et de l’avenue de la Grande-Armée).',rule:'On ne traverse jamais le rond-point : on passe par le tunnel.'},
+ B:{id:'B',nom:'Parvis & piliers',emoji:'🏛️',col:'#c0661a',desc:'À l’extérieur, autour de l’Arc, derrière les chaînes : le sol (plaques dorées) et les groupes sculptés des quatre piliers.',rule:'On reste dans la zone délimitée par les chaînes.'},
+ C:{id:'C',nom:'Sous la grande voûte',emoji:'🕯️',col:'#6b3fa0',desc:'Sous l’arche : la tombe du Soldat inconnu, la Flamme, les noms gravés sur les piliers intérieurs.',rule:'Voix basse. On ne marche pas sur la dalle. Pas de selfie.'},
+ D:{id:'D',nom:'Intérieur de l’Arc',emoji:'🪜',col:'#1d7a4c',desc:'Escaliers, entresol (1er étage) et salle de l’attique. Billet nécessaire ; accès selon les conditions du jour (ascenseur sur demande à un agent).',rule:'On ne court pas dans les escaliers. On ne touche pas les œuvres.'},
+ E:{id:'E',nom:'Terrasse',emoji:'🌤️',col:'#c8283c',desc:'Au sommet : vue sur Paris. Activité bonus, uniquement si la terrasse est ouverte.',rule:'On reste derrière les protections. Il peut y avoir du vent et du froid.'}
+};
+
+const AVANT_Q=[
+ 'Que sais-tu de ce monument ?',
+ 'Pourquoi a-t-on construit un monument de cette taille ?',
+ 'Pourquoi continue-t-on à y organiser des cérémonies aujourd’hui ?'
+];
+
+const CHARTE=[
+ 'Je reste dans les zones autorisées et j’utilise le tunnel piéton pour rejoindre l’Arc (je ne traverse jamais le rond-point).',
+ 'Je ne cours pas, je ne crie pas, je ne touche pas les œuvres.',
+ 'Près de la tombe du Soldat inconnu, je parle bas, je garde une attitude respectueuse et je ne marche pas sur la dalle.',
+ 'Je photographie sans flash, et sans selfie ni pose devant la tombe.',
+ 'Je reste avec mon équipe et j’écoute mon enseignant et les agents du monument.'
+];
+
+const LISTS={
+ battles:['austerlitz','marengo','iena','jena','wagram','friedland','eylau','arcole','rivoli','lodi','valmy','jemmapes','fleurus','zurich','aboukir','pyramides','mantoue','hohenlinden','moskowa','moskova','borodino','montmirail','dresde','lutzen','bautzen','hanau','smolensk','essling','ratisbonne','abensberg','ulm','castiglione','montenotte','millesimo','mondovi','heliopolis','wattignies','hondschoote','altenkirchen','montebello','saint jean d acre','la moskowa'],
+ generals:['kleber','marceau','hoche','desaix','lannes','murat','ney','davout','massena','kellermann','dumouriez','moreau','soult','bernadotte','augereau','lefebvre','oudinot','bessieres','mortier','junot','jourdan','pichegru','custine','championnet','joubert','macdonald','gouvion saint cyr','saint cyr','suchet','marmont','brune','lecourbe','beurnonville','poniatowski','grouchy','friant','gudin','vandamme','duroc','rapp','lasalle','caulaincourt','bonaparte','kellerman','dugommier','dampierre','houchard','moncey','perignon','serurier','victor','exelmans','drouot','larrey','dumas','hulin','dupont','legrand','morand','compans','decres','duhesme'],
+ avenues:['hoche','wagram','friedland','carnot','mac mahon','macmahon','foch','victor hugo','kleber','iena','jena','marceau']
+};
+const AVENUES12=['Avenue des Champs-Élysées','Avenue de la Grande-Armée','Avenue Foch','Avenue Victor-Hugo','Avenue Kléber','Avenue d’Iéna','Avenue Marceau','Avenue Friedland','Avenue Hoche','Avenue de Wagram','Avenue Mac-Mahon','Avenue Carnot'];
+
+const DEBAT={
+ q:'L’Arc de Triomphe a-t-il encore un rôle à jouer aujourd’hui ?',
+ oui:['Il permet de transmettre l’histoire.','Il rend hommage aux soldats morts pour la France.','Il incarne des moments importants de l’histoire nationale.','Il rassemble les citoyens autour de cérémonies commémoratives.'],
+ nuance:['Un monument ne suffit pas à transmettre la mémoire.','Les représentations de l’histoire peuvent évoluer.','Le devoir de mémoire nécessite de comprendre les événements, pas seulement de les commémorer.','La paix est aussi un enjeu essentiel de la transmission historique.']
+};
+
+/* Défis : core = indispensable pour obtenir le sceau ; sinon « pour aller plus loin ».
+   zone = espace de la visite ; ou = où chercher sur place ; doc = document de secours (voir fiche). */
+const MISSIONS=[
+/* ---------- MISSION I ---------- */
+{id:'m1',n:1,roman:'I',titre:'Les origines',role:'hist',
+ zones:['B','C'],
+ accroche:'Avant d’être un lieu de mémoire, l’Arc a été un rêve de gloire. Remonte le temps : qui l’a voulu, pourquoi, et combien de régimes politiques l’ont vu grandir ?',
+ sceau:{mots:'ICI REPOSE',nom:'Sceau de la Gloire'},
+ defis:[
+  {id:'m1d1',zone:'B',core:1,type:'qcm',titre:'Qui ? Quand ?',pts:10,q:'Qui a décidé la construction de l’Arc de Triomphe, et en quelle année ?',
+   opts:['Louis XIV, en 1670','Napoléon Bonaparte, en 1806','Louis-Philippe, en 1836','Charles de Gaulle, en 1944'],a:1,
+   hints:['C’est un militaire devenu empereur. Le début du XIXe siècle.'],expl:'Napoléon décide la construction en 1806 pour célébrer les armées françaises.'},
+  {id:'m1d2',zone:'B',type:'qcm',titre:'Pour quelle victoire ?',pts:10,q:'Après quelle grande victoire cette construction est-elle décidée ?',
+   opts:['Waterloo','Valmy','Austerlitz','Verdun'],a:2,
+   hints:['Une bataille de la fin de 1805, la plus célèbre victoire de l’Empire.'],expl:'Après la victoire d’Austerlitz (2 décembre 1805).'},
+  {id:'m1d3',zone:'B',core:1,type:'ordre',sens:'chrono',titre:'Les grands moments de l’Arc',pts:15,q:'Classe ces 4 moments du plus ancien au plus récent.',
+   items:['Napoléon, vainqueur à Austerlitz, décide de construire l’Arc','Napoléon meurt : l’Arc n’est pas encore terminé','Le roi Louis-Philippe inaugure l’Arc','Le cercueil de Victor Hugo est veillé sous l’Arc'],
+   hints:['Voici les dates, dans le désordre : 1836 · 1806 · 1885 · 1821.'],
+   expl:'L’Arc traverse l’Empire, la Restauration, la monarchie de Juillet, puis la République.'},
+  {id:'m1d4',zone:'C',core:1,type:'txt',titre:'Noms de batailles',pts:15,obs:true,
+   q:'Des noms de batailles victorieuses sont gravés dans la pierre. Trouves-en un et recopie-le.',
+   ou:'Sous la grande voûte, sur les parois intérieures des piliers (les noms sont gravés en colonnes). Reste à distance de la tombe.',
+   check:'battles',ph:'Nom de la bataille…',hints:['Lève un peu les yeux : les colonnes de noms montent haut sur les piliers.'],
+   expl:'Les inscriptions comprennent des noms de batailles (Austerlitz, Jemmapes, Marengo…) et de généraux.',
+   doc:{t:'Noms gravés sur les piliers',txt:['Sur les parois intérieures des piliers, des noms de batailles de la Révolution et de l’Empire sont gravés en colonnes. Exemples :'],list:['Valmy','Jemmapes','Fleurus','Arcole','Rivoli','Marengo','Austerlitz','Iéna','Eylau','Friedland','Wagram']}},
+  {id:'m1d5',zone:'B',type:'photo',titre:'Portrait du monument',pts:10,obs:true,key:'arc',
+   q:'Photographie l’Arc de Triomphe en entier depuis le parvis. Ce sera peut-être la photo de ta page d’exposition !',
+   ou:'Sur le parvis, côté Champs-Élysées, assez loin de l’Arc pour le voir en entier.'}
+ ],
+ fiche:{
+  faits:[
+   {id:'f1',t:'En 1806, après sa victoire à Austerlitz, Napoléon décide de construire un arc pour célébrer les armées françaises.'},
+   {id:'f2',t:'Les travaux, confiés à l’architecte Chalgrin, sont interrompus puis repris : l’Arc est inauguré le 29 juillet 1836 sous Louis-Philippe.'},
+   {id:'f3',t:'Napoléon est mort en 1821 sans voir l’Arc achevé : le monument traverse plusieurs régimes politiques.'},
+   {id:'f4',t:'En 1885, le cercueil de Victor Hugo est veillé sous l’Arc : près de deux millions de personnes lui rendent hommage.'}
+  ],
+  reflechir:'Le monument n’a pas été construit en une seule période politique. Combien de régimes différents a-t-il traversés ?',
+  pedago:'Faire comprendre que le monument n’a pas été construit en une seule période politique : son histoire traverse plusieurs régimes (Empire, Restauration, monarchie de Juillet, Seconde puis Troisième République).'}
+},
+/* ---------- MISSION II ---------- */
+{id:'m2',n:2,roman:'II',titre:'Sculptures et inscriptions',role:'sold',
+ zones:['B','C'],
+ accroche:'La pierre parle. Quatre groupes sculptés géants racontent l’histoire militaire de la France… mais aussi la façon dont un pays choisit de se raconter. Ouvre l’œil !',
+ sceau:{mots:'UN SOLDAT',nom:'Sceau des Armées'},
+ defis:[
+  {id:'m2d1',zone:'B',type:'qcm',titre:'Le groupe « La Marseillaise »',pts:10,q:'Quel grand groupe sculpté est aussi appelé « La Marseillaise » ?',
+   opts:['Le Départ des volontaires de 1792','Le Triomphe de 1810','La Résistance de 1814','La Paix de 1815'],a:0,
+   hints:['Il évoque l’hymne national et le peuple qui part se battre en 1792.'],expl:'Œuvre de François Rude : « Le Départ des volontaires de 1792 », dit « La Marseillaise ».'},
+  {id:'m2d2',zone:'B',core:1,type:'qcm',titre:'Retrouve-le !',pts:15,obs:true,q:'Place-toi sur l’avenue des Champs-Élysées, face à l’Arc. Où se trouve « La Marseillaise » de Rude ?',
+   ou:'Sur le parvis, face à l’Arc, côté Champs-Élysées : regarde les deux grands groupes sculptés qui encadrent la grande arche.',
+   opts:['Côté Champs-Élysées, sur le pilier de droite','Côté Champs-Élysées, sur le pilier de gauche','Côté avenue de la Grande-Armée, sur le pilier de droite','Côté avenue de la Grande-Armée, sur le pilier de gauche'],a:0,
+   hints:['Elle est tournée vers les Champs-Élysées. Regarde les deux piliers de cette façade.'],expl:'Elle est sur le pilier de droite, côté Champs-Élysées (vu depuis l’avenue).',
+   doc:{t:'La façade côté Champs-Élysées',svg:'facade',txt:['Vue de face, depuis l’avenue des Champs-Élysées : « Le Départ des volontaires de 1792 » (dit « La Marseillaise », de François Rude) est sur le pilier de droite ; « Le Triomphe de 1810 » est sur le pilier de gauche.']}},
+  {id:'m2d3',zone:'B',core:1,type:'qcm',titre:'Qui guide les volontaires ?',pts:10,obs:true,q:'Observe la figure qui domine le groupe de Rude. Que vois-tu ?',
+   ou:'Devant « La Marseillaise » : regarde tout en haut du groupe sculpté (bras levés, grandes ailes).',
+   opts:['Un empereur à cheval','Une femme ailée qui crie, coiffée d’un bonnet phrygien','Un roi couronné','Un soldat blessé qui s’effondre'],a:1,
+   hints:['Elle a des ailes, le bras levé… et elle est « au-dessus » des autres personnages.'],expl:'C’est le Génie de la patrie, souvent comparé à Marianne. Le bonnet phrygien est un symbole de liberté.',
+   doc:{t:'« Le Départ des volontaires de 1792 » (François Rude)',txt:['Une femme ailée, le bras levé, la bouche grande ouverte comme si elle criait, guide les volontaires. C’est le Génie de la patrie : elle est coiffée d’un bonnet phrygien, symbole de liberté (celui des esclaves affranchis dans l’Antiquité), et on la compare à Marianne.']}},
+  {id:'m2d4',zone:'C',core:1,type:'qcm',titre:'Le coq et son « rival »',pts:15,obs:true,q:'Sous la voûte, sur les piliers, un animal-symbole alterne avec le coq (symbole de la République) autour de certains noms de batailles. Lequel ?',
+   ou:'Sous la voûte, sur les piliers intérieurs, autour des noms de batailles : cherche des animaux sculptés.',
+   opts:['Le lion','L’aigle (symbole de l’Empire)','Le loup','Le cheval'],a:1,
+   hints:['C’est le symbole de Napoléon et de l’Empire.'],expl:'Le coq (République) alterne avec l’aigle (Empire) : l’Arc mêle plusieurs mémoires politiques.',
+   doc:{t:'Le coq sur les piliers intérieurs',txt:['Le coq est présent 18 fois sur les piliers intérieurs de l’Arc. Il encadre le nom de certaines batailles, en alternance avec l’aigle, symbole de l’Empire. Le coq est devenu un symbole de la République.']}},
+  {id:'m2d5',zone:'B',core:1,type:'qcm',titre:'Le Triomphe de 1810',pts:10,obs:true,q:'Trouve le groupe « Le Triomphe de 1810 » (autre pilier, même façade que « La Marseillaise »). Que montre-t-il ?',
+   ou:'Même façade que « La Marseillaise », sur l’autre pilier : un homme debout au centre, une figure ailée à côté de lui.',
+   opts:['Un roi qui signe un traité','Napoléon couronné par la Victoire','Des soldats qui défilent à cheval','Un blessé soigné par une infirmière'],a:1,
+   hints:['Une figure ailée lève le bras au-dessus de la tête d’un homme debout, au centre.'],expl:'Napoléon, au centre, est couronné de lauriers par la Victoire.',
+   doc:{t:'« Le Triomphe de 1810 »',txt:['Au centre, Napoléon debout est couronné de lauriers par la Victoire ailée. Ce groupe célèbre les victoires de l’Empire.']}},
+  {id:'m2d6',zone:'C',type:'txt',titre:'Noms de généraux',pts:15,obs:true,q:'Des noms de généraux sont aussi gravés sur le monument. Trouves-en un et recopie-le.',
+   ou:'Sous la voûte, sur les parois des piliers : parmi les colonnes de noms, beaucoup sont des généraux.',
+   check:'generals',ph:'Nom d’un général…',hints:['Les noms de batailles et de généraux sont gravés ensemble, au même endroit.'],expl:'Les inscriptions comprennent des noms de batailles et de généraux.',
+   doc:{t:'Noms de généraux gravés',txt:['De nombreux noms de généraux de la Révolution et de l’Empire sont gravés dans la pierre. Exemples :'],list:['Kléber','Marceau','Hoche','Desaix','Lannes','Ney','Davout','Masséna','Kellermann','Dumouriez']}},
+  {id:'m2d7',zone:'B',type:'photo',titre:'Ton groupe sculpté',pts:10,obs:true,key:'sculpture',q:'Photographie le groupe sculpté qui te touche le plus (cadre-le bien, sans flash).',
+   ou:'Sur l’un des quatre piliers, au pied de l’Arc.'},
+  {id:'m2d8',zone:'B',type:'libre',titre:'Un récit national',pts:15,min:30,key:'symbole',
+   q:'Un monument raconte l’histoire que la nation choisit de montrer. Selon toi, pourquoi avoir sculpté ici des volontaires de 1792 (la Révolution) alors que l’Arc a été voulu par un empereur ? (2 phrases)',
+   ph:'Selon moi, ce groupe a été choisi parce que…',
+   attendu:'Une réponse argumentée : le groupe de Rude, sculpté sous Louis-Philippe, rend hommage à la Révolution et à la République tout en satisfaisant l’opinion ; un pays choisit ce qu’il met en avant de son histoire.'}
+ ],
+ fiche:{
+  faits:[
+   {id:'f5',t:'Quatre grands groupes sculptés ornent les piliers : le Départ des volontaires de 1792 (« La Marseillaise », de François Rude), le Triomphe de 1810, la Résistance de 1814 et la Paix de 1815.'},
+   {id:'f6',t:'Dans « La Marseillaise » de Rude, une femme ailée coiffée d’un bonnet phrygien guide les volontaires : elle évoque la Liberté et Marianne.'},
+   {id:'f7',t:'Sur les piliers intérieurs, le coq (République) alterne avec l’aigle (Empire) : l’Arc mêle plusieurs mémoires.'},
+   {id:'f8',t:'Plus de vingt sculpteurs ont travaillé sur l’Arc : il raconte une histoire militaire, mais aussi un récit national.'}
+  ],
+  reflechir:'Comment un pays choisit-il de représenter son histoire ? Qui décide de ce qu’on montre… et de ce qu’on ne montre pas ?',
+  pedago:'Le monument raconte une histoire militaire, mais construit aussi un récit national. Faire réfléchir les élèves à la manière dont un pays choisit de représenter son histoire.'}
+},
+/* ---------- MISSION III ---------- */
+{id:'m3',n:3,roman:'III',titre:'Le Soldat inconnu',role:'gard',
+ zones:['C'],
+ accroche:'Ici, on baisse la voix. Sous la grande voûte repose un soldat sans nom, et une flamme ne s’éteint jamais. Enquête avec respect : chaque détail compte.',
+ sceau:{mots:'FRANÇAIS',nom:'Sceau du Souvenir'},
+ defis:[
+  {id:'m3d1',zone:'C',core:1,type:'qcm',titre:'Pourquoi « inconnu » ?',pts:10,q:'Pourquoi l’appelle-t-on le « Soldat inconnu » ?',
+   opts:['Il n’a jamais combattu','On ne connaît pas son nom : son corps n’a pas pu être identifié','Il était étranger','Il est mort en secret'],a:1,
+   hints:['Pense à la dalle : y a-t-il un nom gravé ?'],expl:'On ne connaît pas son nom et on ne sait pas qui il est. Il représente tous les soldats français morts pour la France.'},
+  {id:'m3d2',zone:'C',type:'qcm',titre:'Le choix du corps',pts:10,q:'Dans quelle ville le cercueil du Soldat inconnu a-t-il été choisi, en novembre 1920 ?',
+   opts:['Paris','Reims','Verdun','Strasbourg'],a:2,
+   hints:['Une bataille de 1916, l’une des plus meurtrières de la Grande Guerre.'],expl:'Huit cercueils de soldats non identifiés ont été rassemblés dans la citadelle de Verdun.'},
+  {id:'m3d3',zone:'C',core:1,type:'num',titre:'L’énigme du cercueil',pts:15,q:'Le jeune soldat Auguste Thin, du 132e régiment d’infanterie, dépose un bouquet d’œillets sur le cercueil dont le numéro est l’addition des chiffres de son régiment (1 + 3 + 2). Quel numéro choisit-il ?',
+   a:6,ph:'Numéro du cercueil',hints:['1 + 3 + 2 = ?'],expl:'Le 6e cercueil : 1 + 3 + 2 = 6.'},
+  {id:'m3d4',zone:'C',core:1,type:'qcm',titre:'La Flamme du Souvenir',pts:15,obs:true,q:'Observe la tombe. D’où jaillit la flamme ?',
+   ou:'Devant la tombe, au centre de la dalle (à distance respectueuse, sans marcher dessus) : regarde la forme ronde au sol.',
+   opts:['D’une torche tenue par une statue','D’un grand bassin rempli d’eau','D’une gueule de canon tournée vers le ciel, dans un bouclier renversé orné de glaives en étoile','D’un candélabre en fer forgé'],a:2,
+   hints:['La forme ronde au sol ressemble à une étoile.'],expl:'La bouche à feu est encastrée dans un bouclier renversé dont la surface est faite de glaives disposés en étoile (dessin de Henri Favier).',
+   doc:{t:'La Flamme du Souvenir',svg:'tombe',txt:['La flamme jaillit d’une bouche à feu (une gueule de canon tournée vers le ciel) encastrée dans un bouclier renversé. La surface du bouclier est ciselée de 25 glaives disposés en étoile.']}},
+  {id:'m3d5',zone:'C',core:1,type:'txt',titre:'Les dates gravées',pts:15,obs:true,q:'Lis l’inscription sur la dalle (sans marcher dessus !). Quelles années sont gravées sous la phrase ?',
+   ou:'Sur la dalle de la tombe, tout en bas de l’inscription, après la phrase gravée.',
+   check:'dates1418',ph:'Ex. : 1900-1950',hints:['Elles encadrent la Première Guerre mondiale.'],expl:'1914–1918 : la Première Guerre mondiale.',
+   doc:{t:'L’inscription de la dalle',txt:['Sous la phrase gravée sur la dalle figurent deux années séparées par un tiret : ▮▮▮▮ – ▮▮▮▮. Ce sont l’année du début et celle de la fin de la Première Guerre mondiale (la phrase elle-même sera reconstituée à la fin du jeu).']}},
+  {id:'m3d6',zone:'C',core:1,type:'ordre',sens:'chrono',titre:'La frise du Soldat inconnu',pts:15,q:'Classe ces 4 événements du plus ancien au plus récent.',
+   items:['La guerre se termine : l’armistice est signé','Le cercueil du Soldat inconnu est choisi à Verdun','Le Soldat inconnu est inhumé sous l’Arc','La Flamme est allumée pour la première fois'],
+   hints:['Voici les dates, dans le désordre : 1921 · 1918 · 1923 · 1920.'],expl:'Armistice (1918) → choix à Verdun (1920) → inhumation (1921) → Flamme (1923).'},
+  {id:'m3d7',zone:'C',type:'qcm',titre:'Qui allume la Flamme ?',pts:10,q:'Qui allume la Flamme pour la première fois, le 11 novembre 1923 ?',
+   opts:['Auguste Thin','Georges Clemenceau','André Maginot','Charles de Gaulle'],a:2,
+   hints:['Ancien combattant blessé en 1914, il organise aussi la cérémonie du choix du soldat à Verdun.'],expl:'André Maginot, ministre et ancien combattant mutilé de guerre.'},
+  {id:'m3d8',zone:'C',type:'qcm',titre:'Le savais-tu ?',pts:10,q:'Pendant la Première Guerre mondiale, combien de soldats venus des colonies (Afrique du Nord, Afrique subsaharienne) ont combattu pour la France, selon le Centre des monuments nationaux ?',
+   opts:['Environ 6 000','Environ 60 000','Environ 600 000','Environ 6 millions'],a:2,
+   hints:['Plusieurs centaines de milliers d’hommes…'],expl:'Environ 600 000 hommes ; près de 57 000 d’entre eux sont morts au combat. Le Soldat inconnu porte aussi leur mémoire.'},
+  {id:'m3d9',zone:'C',type:'silence',titre:'Un moment de recueillement',pts:10,bonus:true,secs:30,q:'Facultatif, mais fortement conseillé : observe 30 secondes de silence devant la tombe, comme on le fait lors des cérémonies.'},
+  {id:'m3d10',zone:'C',type:'libre',titre:'Pourquoi l’anonymat ?',pts:15,min:30,key:'anonymat',
+   q:'Le Soldat inconnu n’a pas de nom. Pourquoi cet anonymat permet-il à chaque famille de se reconnaître dans cet hommage ? (2 phrases)',ph:'Parce que…',
+   attendu:'Le Soldat inconnu représente symboliquement tous les soldats morts pour la France : n’importe quelle famille ayant perdu un fils sans retrouver son corps peut penser « c’est peut-être lui ». (Point essentiel du guide.)'}
+ ],
+ fiche:{
+  faits:[
+   {id:'f9',t:'Le 10 novembre 1920, à Verdun, le jeune soldat Auguste Thin choisit le cercueil du Soldat inconnu parmi huit : le 6e (1 + 3 + 2, les chiffres de son régiment, le 132e).'},
+   {id:'f10',t:'Le Soldat inconnu est inhumé sous l’Arc le 28 janvier 1921. La Flamme est allumée le 11 novembre 1923 par André Maginot et ravivée chaque soir à 18 h 30.'},
+   {id:'f11',t:'Anonyme, il représente tous les soldats morts pour la France dont le corps n’a pas été identifié : chaque famille peut se reconnaître dans cet hommage.'},
+   {id:'f12',t:'Près de 600 000 soldats venus des colonies ont combattu pour la France de 1914 à 1918 : le Soldat inconnu porte aussi leur mémoire.'}
+  ],
+  reflechir:'Le Soldat inconnu n’est ni un général, ni un grand homme : pourquoi est-il pourtant honoré au cœur de la nation ?',
+  pedago:'Point essentiel : le Soldat inconnu représente symboliquement tous les soldats morts pour la France. Son anonymat permet à chaque famille de se reconnaître dans cet hommage.'}
+},
+/* ---------- MISSION IV ---------- */
+{id:'m4',n:4,roman:'IV',titre:'République et citoyenneté',role:'cito',
+ zones:['B','C'],
+ accroche:'Drapeaux, gerbes, clairon, minute de silence… Chaque soir, la République se met en scène à 18 h 30. Décrypte les symboles et le rituel : un citoyen doit savoir ce que ces gestes veulent dire.',
+ sceau:{mots:'MORT',nom:'Sceau de la République'},
+ defis:[
+  {id:'m4d1',zone:'B',core:1,type:'qcm',titre:'Les symboles de la République',pts:15,multi:true,q:'Quels sont les quatre symboles principaux de la République française ? (plusieurs réponses)',
+   opts:['Le drapeau tricolore','La Marseillaise (hymne national)','Marianne','La devise « Liberté, Égalité, Fraternité »','L’aigle impérial','La fleur de lys'],a:[0,1,2,3],
+   hints:['Deux sont des objets ou des figures, deux sont des chants / des mots.'],expl:'Le drapeau tricolore, La Marseillaise, Marianne et la devise « Liberté, Égalité, Fraternité ».'},
+  {id:'m4d2',zone:'B',type:'photo',titre:'Les plaques dorées',pts:10,obs:true,key:'plaque',q:'Au sol, des plaques dorées rappellent des dates importantes. Trouves-en une et photographie-la (inscription lisible).',
+   ou:'Sur le parvis, au sol, près des chaînes qui délimitent l’espace autour de l’Arc.'},
+  {id:'m4d3',zone:'B',core:1,type:'qcm',titre:'La plaque de 1870',pts:10,obs:true,q:'Sur une plaque au sol est inscrit « 4 septembre 1870 ». Que rappelle-t-elle ?',
+   ou:'Sur le parvis, au sol, près des chaînes : cherche la plaque dorée qui porte cette date.',
+   opts:['La mort de Napoléon','La proclamation de la République','La fin de la Première Guerre mondiale','L’inauguration de l’Arc'],a:1,
+   hints:['Après la défaite de Napoléon III à Sedan, un nouveau régime est proclamé.'],expl:'Le 4 septembre 1870, la IIIe République est proclamée.',
+   doc:{t:'Plaque du parvis',txt:['Plaque dorée encastrée dans le sol : « 4 SEPTEMBRE 1870 — PROCLAMATION DE LA RÉPUBLIQUE ».']}},
+  {id:'m4d4',zone:'B',core:1,type:'assoc',titre:'Dates de la mémoire',pts:15,q:'Associe chaque date à son événement.',
+   pairs:[['8 mai','Victoire de 1945 : fin de la Seconde Guerre mondiale en Europe'],['11 novembre','Armistice de 1918 : hommage à tous les morts pour la France'],['14 juillet','Fête nationale : défilé sur les Champs-Élysées'],['Chaque soir à 18 h 30','Ravivage de la Flamme du Souvenir']],
+   hints:['Le 14 juillet, il y a un grand défilé militaire.'],expl:'Ces dates rythment les cérémonies officielles à l’Arc de Triomphe.'},
+  {id:'m4d5',zone:'C',core:1,type:'ordre',sens:'etapes',titre:'Le ravivage dans l’ordre',pts:15,q:'Remets les 4 moments du ravivage de la Flamme dans l’ordre de la cérémonie.',
+   items:['Les autorités déposent leurs gerbes sur la tombe','On ravive la Flamme avec le glaive historique','Sonnerie « Aux morts », puis minute de silence','La Marseillaise est jouée'],
+   hints:['On dépose les fleurs avant de raviver la flamme ; l’hymne national vient à la fin.'],expl:'Gerbes → ravivage → sonnerie et silence → Marseillaise (puis signature du Livre d’or).'},
+  {id:'m4d6',zone:'C',type:'qcm',titre:'Qui ravive la Flamme ?',pts:10,q:'Qui assure le ravivage de la Flamme chaque soir ?',
+   opts:['Des soldats de l’armée de l’air uniquement','Des associations d’anciens combattants et du monde combattant, à tour de rôle','Le président de la République, tous les jours','Des guides du monument'],a:1,
+   hints:['Une association, « La Flamme sous l’Arc de Triomphe », fondée en 1925, coordonne ces cérémonies.'],expl:'Environ 150 associations se succèdent chaque soir à tour de rôle, avec l’association « La Flamme sous l’Arc de Triomphe ».'},
+  {id:'m4d7',zone:'C',type:'qcm',titre:'1940-1944',pts:15,q:'Pendant l’occupation allemande, un drapeau nazi a flotté sur l’Arc (14 juin 1940). Que devient la cérémonie du ravivage ?',
+   opts:['Elle est interrompue jusqu’en 1945','Elle continue sans jamais être interrompue','Elle est déplacée au Panthéon','Elle est supprimée définitivement'],a:1,
+   hints:['Pour les Français, maintenir l’hommage est une forme de fierté et de résistance symbolique.'],expl:'La cérémonie n’a jamais été interrompue : le Soldat inconnu est « mort pour une France libre et en paix, non pour une France occupée ».'},
+  {id:'m4d8',zone:'C',type:'libre',titre:'Citoyen, citoyenne',pts:15,min:40,key:'citoyen',
+   q:'Pourquoi la République organise-t-elle encore des cérémonies ? Que peut faire un jeune citoyen pour transmettre la mémoire ? (2 à 3 phrases)',ph:'Selon moi…',
+   attendu:'La mémoire nationale ne concerne pas que les militaires : elle engage les citoyens dans la transmission de l’histoire et des valeurs républicaines (se renseigner, assister aux cérémonies, témoigner, expliquer…).'}
+ ],
+ fiche:{
+  faits:[
+   {id:'f13',t:'Chaque 11 novembre (armistice de 1918) et 8 mai (victoire de 1945), la nation rend hommage aux morts pour la France devant la tombe du Soldat inconnu.'},
+   {id:'f14',t:'Même sous l’occupation allemande (1940-1944), le ravivage de la Flamme n’a jamais été interrompu.'},
+   {id:'f15',t:'Les quatre symboles principaux de la République sont le drapeau tricolore, La Marseillaise, Marianne et la devise « Liberté, Égalité, Fraternité ».'},
+   {id:'f16',t:'Le 4 septembre 1870, la République est proclamée : une plaque dorée au sol le rappelle aux pieds de l’Arc.'}
+  ],
+  reflechir:'« La mémoire nationale ne concerne pas uniquement les militaires. » Quel est le rôle des citoyens dans la transmission de l’histoire ?',
+  pedago:'Expliquer que la mémoire nationale ne concerne pas uniquement les militaires : elle engage aussi les citoyens dans la transmission de l’histoire et la compréhension des valeurs républicaines.'}
+},
+/* ---------- MISSION V ---------- */
+{id:'m5',n:5,roman:'V',titre:'Paris et le monument',role:null,
+ zones:['A','B','E'],
+ accroche:'L’Arc n’est pas posé au hasard : il est le centre d’une étoile. Repère-toi, compte, observe, et comprends pourquoi tout Paris semble converger vers lui.',
+ sceau:{mots:'POUR',nom:'Sceau de Paris'},
+ defis:[
+  {id:'m5d1',zone:'A',core:1,type:'qcm',titre:'Le nom de la place',pts:10,q:'Quel est le nom actuel de la place où se dresse l’Arc de Triomphe ?',
+   opts:['Place de la Concorde','Place Charles-de-Gaulle','Place de la Nation','Place de la République'],a:1,
+   hints:['Son ancien nom évoque la forme d’un astre.'],expl:'Place Charles-de-Gaulle, anciennement place de l’Étoile.'},
+  {id:'m5d2',zone:'B',core:1,type:'num',titre:'Compte les avenues',pts:10,obs:true,q:'Combien d’avenues convergent vers cette place ?',a:12,ph:'Nombre d’avenues',
+   ou:'Depuis le parvis, tourne lentement sur toi-même : compte les grandes avenues qui partent de la place.',
+   hints:['Observe la forme de la place : une étoile. Compte les « branches ».'],expl:'Douze avenues convergent vers la place.',
+   doc:{t:'Les avenues de la place',svg:'etoile',txt:['Douze avenues partent de la place Charles-de-Gaulle (ancienne place de l’Étoile). Vue d’en haut, la place ressemble à une étoile.'],list:AVENUES12}},
+  {id:'m5d3',zone:'B',core:1,type:'qcm',titre:'L’axe historique',pts:10,q:'Quelle avenue relie l’Arc de Triomphe à la place de la Concorde ?',
+   opts:['Avenue de la Grande-Armée','Avenue Foch','Avenue des Champs-Élysées','Avenue Victor-Hugo'],a:2,
+   hints:['La plus célèbre avenue de Paris.'],expl:'L’avenue des Champs-Élysées relie l’Arc à la place de la Concorde.'},
+  {id:'m5d4',zone:'A',core:1,type:'txt',titre:'Plaques de rue',pts:15,obs:true,q:'Repère les plaques de rue autour de la place. Recopie le nom d’une avenue qui n’est ni les Champs-Élysées ni la Grande-Armée.',
+   ou:'En arrivant par le tunnel ou depuis le parvis : plaques de rue aux angles des immeubles, au début de chaque avenue.',
+   check:'avenues',ph:'Avenue…',hints:['Cherche les plaques aux angles des immeubles : Kléber, Foch, Hoche, Wagram, Carnot, Marceau…'],expl:'Les douze avenues : Champs-Élysées, Friedland, Hoche, Wagram, Mac-Mahon, Carnot, Grande-Armée, Foch, Victor-Hugo, Kléber, d’Iéna, Marceau.',
+   doc:{t:'Les douze avenues',svg:'etoile',txt:['Voici les noms des avenues qui partent de la place :'],list:AVENUES12}},
+  {id:'m5d5',zone:'A',core:1,type:'qcm',titre:'Traverser en sécurité',pts:10,q:'Comment rejoint-on l’Arc depuis le trottoir, en sécurité ?',
+   opts:['En traversant en courant entre les voitures','Par le tunnel piéton souterrain (entrées en haut des Champs-Élysées et de l’avenue de la Grande-Armée)','Par un pont au-dessus du rond-point','En demandant aux voitures de s’arrêter'],a:1,
+   hints:['Il y a trop de voitures pour traverser le rond-point.'],expl:'Le tunnel piéton est le seul passage : on ne traverse jamais le rond-point.'},
+  {id:'m5d6',zone:'B',type:'photo',titre:'L’axe vers la Concorde',pts:10,obs:true,key:'axe',q:'Depuis le pied de l’Arc, photographie l’avenue des Champs-Élysées : l’axe des grands défilés.',
+   ou:'Au pied de l’Arc, côté Champs-Élysées, en regardant l’avenue.'},
+  {id:'m5d7',zone:'E',type:'qcm',titre:'BONUS terrasse',pts:15,bonus:true,obs:true,q:'Uniquement si la terrasse est accessible et autorisée ce jour-là : quel monument très célèbre vois-tu depuis le sommet ?',
+   ou:'En haut, sur la terrasse : regarde au loin, dans la direction de ton choix.',
+   opts:['La tour Eiffel','Le Mont-Saint-Michel','La cathédrale de Chartres','Le château de Versailles'],a:0,
+   hints:['Un monument en fer de 1889.'],expl:'La tour Eiffel domine la vue sur Paris depuis la terrasse.',
+   doc:{t:'La vue depuis la terrasse',txt:['De la terrasse, on a une vue sur Paris. On peut voir par exemple la tour Eiffel, le quartier de La Défense et le Sacré-Cœur.']}}
+ ],
+ fiche:{
+  faits:[
+   {id:'f18',t:'L’Arc se dresse place Charles-de-Gaulle, anciennement place de l’Étoile : douze avenues convergent vers lui.'},
+   {id:'f19',t:'L’avenue des Champs-Élysées relie l’Arc à la place de la Concorde : c’est l’axe des grands défilés, comme celui de la Victoire le 14 juillet 1919.'},
+   {id:'f20',t:'Le 14 juillet 1919, le défilé de la Victoire passe sous l’Arc : pour la première fois, il est utilisé pour célébrer un triomphe militaire.'}
+  ],
+  reflechir:'Pourquoi l’Arc occupe-t-il une place si centrale dans l’organisation symbolique de Paris ?',
+  pedago:'Montrer que le monument occupe une place majeure dans l’organisation symbolique de Paris. La terrasse est un bonus : la réussite du jeu n’en dépend pas.'}
+},
+/* ---------- MISSION VI : INTÉRIEUR ---------- */
+{id:'m6',n:6,roman:'VI',titre:'À l’intérieur de l’Arc',role:null,
+ zones:['D'],
+ accroche:'Monte dans le monument ! Escaliers en spirale, moulage géant, bustes de deux souverains, soldat de bronze et palmes de la victoire : l’intérieur raconte comment l’Arc est passé de la gloire militaire à la mémoire nationale.',
+ sceau:{mots:'LA PATRIE',nom:'Sceau de l’Intérieur'},
+ defis:[
+  {id:'m6d1',zone:'D',core:1,sub:'Escaliers',type:'qcm',titre:'Les escaliers',pts:10,obs:true,q:'Les escaliers en colimaçon mènent aux salles de l’Arc. Presque combien de marches faut-il monter pour arriver au 1er étage ?',
+   ou:'Dans l’escalier, après le contrôle des sacs : monte jusqu’à l’entresol (1er étage). Si tu ne peux pas monter, un agent t’indique l’ascenseur.',
+   opts:['Environ 20 marches','Environ 100 marches','Presque 200 marches','Plus de 500 marches'],a:2,
+   hints:['Le livret de visite parle de « presque » deux cents.'],expl:'Presque 200 marches mènent à l’entresol, au 1er étage.',
+   doc:{t:'Les escaliers',txt:['Livret de visite : « Il y a presque 200 marches à monter pour arriver au 1er étage. Après être monté, on arrive dans une salle : l’entresol. » Les escaliers sont en colimaçon (en spirale).']}},
+  {id:'m6d2',zone:'D',sub:'Entresol',type:'qcm',titre:'Qu’est-ce qu’un moulage ?',pts:10,q:'Dans l’entresol, tu vois le « Génie de la Patrie ». C’est un moulage. Qu’est-ce qu’un moulage ?',
+   opts:['Une sculpture en métal','Une copie d’une sculpture','Un tableau très ancien','Une maquette de l’Arc'],a:1,
+   hints:['On « moule » une œuvre pour en faire une…'],expl:'Un moulage est une copie d’une sculpture.'},
+  {id:'m6d3',zone:'D',core:1,sub:'Entresol',type:'qcm',titre:'D’où vient ce visage ?',pts:15,obs:true,q:'Le moulage du Génie de la Patrie est une copie d’une partie d’un grand groupe sculpté à l’extérieur (mission II). Lequel ?',
+   ou:'Dans l’entresol : le grand visage de femme, la bouche grande ouverte, posé sur un socle noir. Compare avec ce que tu as vu dehors.',
+   opts:['Le Triomphe de 1810','Le Départ des volontaires de 1792 (La Marseillaise)','La Résistance de 1814','La Paix de 1815'],a:1,
+   hints:['Une femme ailée qui crie, bras levés : tu l’as observée à la mission II.'],expl:'C’est le visage du Génie de la patrie du groupe de Rude, « La Marseillaise ».',
+   doc:{t:'Le moulage du Génie de la Patrie',txt:['Entresol, 1er étage : le moulage du Génie de la Patrie est une copie d’une partie de la grande sculpture qui se trouve sur un pied de l’Arc. On voit le visage d’une femme, la bouche ouverte, comme si elle criait très fort. C’est le même personnage que celui de « La Marseillaise » de Rude.']}},
+  {id:'m6d4',zone:'D',sub:'Entresol',type:'qcm',titre:'Les deux autres sculptures',pts:10,multi:true,obs:true,q:'Dans l’entresol, il y a 2 autres sculptures en plus du moulage. Lesquelles ? (2 réponses)',
+   ou:'Dans l’entresol : regarde autour du moulage, les deux autres éléments sont posés dans la salle.',
+   opts:['Une tête de lion','Un pied','Une main','Un cheval'],a:[0,1],
+   hints:['L’une est un animal, l’autre une partie du corps humain.'],expl:'Une tête de lion et un pied, anciens éléments de l’Arc remplacés lors de la rénovation de 2010.',
+   doc:{t:'Les sculptures de l’entresol',txt:['Livret de visite : dans l’entresol, il y a 2 autres sculptures : la tête de lion et le pied. Avant la rénovation de 2010, cette tête de lion et ce pied étaient sur l’Arc.']}},
+  {id:'m6d5',zone:'D',core:1,sub:'Entresol',type:'num',titre:'La date du pied',pts:15,obs:true,q:'Une date est gravée sur le socle du pied sculpté. Laquelle ?',a:1836,ph:'Année',
+   ou:'Dans l’entresol : approche du pied sculpté (sans le toucher) et lis le socle sur lequel il repose.',
+   hints:['C’est l’année de l’inauguration de l’Arc, sous Louis-Philippe.'],expl:'1836 : l’année de l’inauguration de l’Arc.',
+   doc:{t:'Le pied sculpté',txt:['Sur le socle du pied, on lit la date « 1836 », année de l’inauguration de l’Arc. Ce pied faisait partie d’une sculpture de l’Arc avant la rénovation de 2010.']}},
+  {id:'m6d6',zone:'D',sub:'Entresol',type:'qcm',titre:'Pourquoi sont-ils à l’abri ?',pts:10,q:'Pourquoi la tête de lion et le pied ne sont-ils plus sur l’Arc, mais exposés à l’intérieur ?',
+   opts:['Ils ont été volés puis retrouvés','Ils étaient très abîmés : ils ont été remplacés par des nouveaux lors de la rénovation de 2010, puis gardés','Ils sont plus beaux à l’intérieur','Ils ont été offerts à un musée étranger'],a:1,
+   hints:['Pense à la pluie, au vent et à la pollution pendant près de deux siècles.'],expl:'Rénovés en 2010 : les parties très abîmées ont été remplacées, et les anciennes ont été conservées.'},
+  {id:'m6d7',zone:'D',core:1,sub:'Escalier et salle de l’attique',type:'assoc',titre:'Bustes et soldat',pts:15,obs:true,q:'En montant vers la salle de l’attique, puis dans la salle, tu croises plusieurs personnages sculptés. Associe chacun à son rôle.',
+   ou:'Dans l’escalier entre l’entresol et la salle de l’attique (deux bustes face à face), puis dans la salle de l’attique (le soldat en uniforme).',
+   pairs:[['Buste de Louis-Philippe Ier','Roi de France à la fin de la construction de l’Arc'],['Buste de Napoléon Ier','Empereur qui a demandé la construction de l’Arc'],['Le Poilu','Soldat de la Première Guerre mondiale']],
+   hints:['L’Arc a été commandé par l’un et terminé sous l’autre.'],expl:'Napoléon Ier a voulu l’Arc, Louis-Philippe l’a inauguré, et le Poilu rappelle les soldats de 14-18.',
+   doc:{t:'Bustes et Poilu',txt:['En montant vers la salle de l’attique : le buste de Louis-Philippe Ier (roi à la fin de la construction de l’Arc, en 1836) et, en face, le buste de Napoléon Ier (empereur qui a demandé la construction). Dans la salle de l’attique : le Poilu, sculpture d’un soldat de la Première Guerre mondiale en uniforme.']}},
+  {id:'m6d8',zone:'D',sub:'Salle de l’attique',type:'qcm',titre:'Les palmes de bronze',pts:10,obs:true,q:'Derrière le Poilu, le mur est couvert de palmes en bronze, avec des couronnes de chêne et de laurier. Que représentent les palmes ?',
+   ou:'Dans la salle de l’attique : le grand mur sombre derrière la sculpture du Poilu.',
+   opts:['La victoire','Le deuil','La paix des champs','La richesse'],a:0,
+   hints:['On offre des palmes à ceux qui gagnent.'],expl:'Les palmes représentent la victoire.',
+   doc:{t:'Le mur de palmes',txt:['Derrière le Poilu, le mur est couvert de palmes en bronze. Les palmes représentent la victoire. Sur le mur, il y a aussi des couronnes de chêne et de laurier.']}},
+  {id:'m6d9',zone:'D',sub:'Salle de l’attique',type:'qcm',titre:'La maquette',pts:10,obs:true,q:'Dans la salle de l’attique, une maquette représente l’Arc de Triomphe en petit. Elle est fabriquée en…',
+   ou:'Dans la salle de l’attique, plus loin que le Poilu : l’Arc en petit, derrière une vitrine ou sur un socle.',
+   opts:['Plâtre et bois','Verre et acier','Or et argent','Papier et carton'],a:0,
+   hints:['Deux matières très utilisées par les sculpteurs et les maquettistes.'],expl:'La maquette est en plâtre et en bois.',
+   doc:{t:'La maquette',txt:['Livret de visite : « Plus loin dans la salle, il y a la maquette de l’Arc de triomphe. Elle est fabriquée en plâtre et en bois. Elle représente l’Arc de triomphe en petit. »']}},
+  {id:'m6d10',zone:'D',type:'photo',titre:'Ton œuvre préférée',pts:10,obs:true,key:'interieur',q:'Photographie l’œuvre de l’intérieur qui te marque le plus (sans flash, sans toucher).',
+   ou:'Dans l’entresol ou dans la salle de l’attique.'},
+  {id:'m6d11',zone:'D',sub:'Salle de l’attique',type:'libre',titre:'De la gloire à la mémoire',pts:15,min:30,key:'interieur',
+   q:'À l’intérieur, tu as vu un empereur, un roi… et un simple soldat de 14-18. Que raconte cette salle sur l’évolution du rôle de l’Arc ? (2 phrases)',ph:'Cette salle montre que…',
+   attendu:'L’Arc, voulu pour glorifier les armées de l’Empire, est devenu un lieu de mémoire nationale : on y honore aussi les soldats ordinaires (Poilu, Soldat inconnu). Titre de l’exposition : « de la gloire militaire à la mémoire nationale ».'}
+ ],
+ fiche:{
+  faits:[
+   {id:'f21',t:'À l’entresol, le Génie de la Patrie est un moulage (une copie) d’une partie de « La Marseillaise » de Rude ; une tête de lion et un pied, remplacés lors de la rénovation de 2010, y sont aussi conservés.'},
+   {id:'f22',t:'Dans l’escalier de la salle de l’attique se font face les bustes de Napoléon Ier, qui a voulu l’Arc, et de Louis-Philippe, roi à son inauguration.'},
+   {id:'f23',t:'Dans la salle de l’attique, un Poilu en uniforme se dresse devant un mur de palmes de bronze, symbole de la victoire.'}
+  ],
+  reflechir:'Un empereur, un roi, un soldat de la Grande Guerre : que montre la présence de ces trois figures dans un même monument ?',
+  pedago:'Activité à l’intérieur (livret FALC) : relier les œuvres (moulage, bustes, Poilu, palmes, maquette) au passage de la gloire militaire à la mémoire nationale. Si l’intérieur n’est pas accessible, utiliser les documents de secours.'}
+}
+];
+
+const FINAL_PHRASE='Ici repose un soldat français mort pour la patrie';
+const EQUIPE_BONUS=20, FINAL_BONUS={lock:20,apres:10,debat:10,expo:20};
+
+/* ============ SCHÉMAS (SVG) ============ */
+function facadeSVG(){return `<svg viewBox="0 0 320 250" role="img" aria-label="Façade de l’Arc côté Champs-Élysées" style="width:100%;height:auto;background:#fff;border-radius:10px">
+<rect x="40" y="14" width="240" height="14" fill="#e8dcb8" stroke="#9c8a5a"/><rect x="34" y="28" width="252" height="10" fill="#e8dcb8" stroke="#9c8a5a"/>
+<path d="M44 38H276V190H206V110A46 46 0 0 0 114 110V190H44Z" fill="#efe5c6" stroke="#9c8a5a" stroke-width="2"/>
+<rect x="54" y="48" width="48" height="16" fill="none" stroke="#9c8a5a"/><rect x="218" y="48" width="48" height="16" fill="none" stroke="#9c8a5a"/>
+<rect x="52" y="82" width="54" height="102" rx="4" fill="#ffe9a8" stroke="#c0661a" stroke-width="3"/>
+<rect x="214" y="82" width="54" height="102" rx="4" fill="#cfe2ff" stroke="#2446a3" stroke-width="3"/>
+<text x="79" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#5b3b00">Triomphe</text><text x="79" y="141" text-anchor="middle" font-size="10" font-weight="700" fill="#5b3b00">de 1810</text>
+<text x="241" y="122" text-anchor="middle" font-size="10" font-weight="700" fill="#13224f">Départ des</text><text x="241" y="135" text-anchor="middle" font-size="10" font-weight="700" fill="#13224f">volontaires</text><text x="241" y="148" text-anchor="middle" font-size="10" font-weight="700" fill="#13224f">de 1792</text>
+<text x="241" y="161" text-anchor="middle" font-size="8" fill="#13224f">(Marseillaise)</text>
+<text x="79" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#5b3b00">◀ GAUCHE</text><text x="241" y="206" text-anchor="middle" font-size="12" font-weight="700" fill="#13224f">DROITE ▶</text>
+<text x="160" y="236" text-anchor="middle" font-size="11" fill="#444">Vue de face, depuis l’avenue des Champs-Élysées</text></svg>`;}
+
+function tombeSVG(){let sp='';for(let i=0;i<25;i++){const a=i*2*Math.PI/25;sp+=`<line x1="${150+Math.cos(a)*14}" y1="${92+Math.sin(a)*14}" x2="${150+Math.cos(a)*50}" y2="${92+Math.sin(a)*50}" stroke="#9a6e1c" stroke-width="2"/>`;}
+ return `<svg viewBox="0 0 300 200" role="img" aria-label="La tombe du Soldat inconnu vue de dessus" style="width:100%;height:auto;background:#fff;border-radius:10px">
+<rect x="20" y="14" width="260" height="150" rx="6" fill="#d9d4c6" stroke="#8a826a" stroke-width="2"/>
+<circle cx="150" cy="92" r="56" fill="#b9985a" stroke="#6e5420" stroke-width="3"/>${sp}
+<circle cx="150" cy="92" r="14" fill="#2b2b2b"/><path d="M150 100c5-6 7-10 4-15-1-3-6-3-8 0-3 5 0 9 4 15z" fill="#e3b64f"/>
+<text x="150" y="184" text-anchor="middle" font-size="11" fill="#333">Dalle de la tombe (ne pas marcher dessus)</text>
+<text x="150" y="196" text-anchor="middle" font-size="10" fill="#6e5420">Bouclier renversé · 25 glaives en étoile · bouche à feu au centre</text></svg>`;}
+
+function etoileSVG(){const n=AVENUES12.length;let s='';
+ AVENUES12.forEach((a,i)=>{const ang=i*2*Math.PI/n-Math.PI/2,x=160+Math.cos(ang)*92,y=160+Math.sin(ang)*92,tx=160+Math.cos(ang)*118,ty=160+Math.sin(ang)*118;
+  const anc=Math.cos(ang)>.25?'start':Math.cos(ang)<-.25?'end':'middle';const nm=a.replace('Avenue ','').replace('des ','').replace('de la ','').replace('de ','').replace('d’','d’');
+  s+=`<line x1="${160+Math.cos(ang)*34}" y1="${160+Math.sin(ang)*34}" x2="${x}" y2="${y}" stroke="#4f6190" stroke-width="3"/><text x="${tx}" y="${ty+3}" text-anchor="${anc}" font-size="10" fill="#222">${esc(nm)}</text>`;});
+ return `<svg viewBox="0 0 320 320" role="img" aria-label="Schéma des douze avenues de la place" style="width:100%;max-width:360px;height:auto;background:#fff;border-radius:10px">${s}<circle cx="160" cy="160" r="32" fill="#e8dcb8" stroke="#9c8a5a" stroke-width="2"/><text x="160" y="164" text-anchor="middle" font-size="11" font-weight="700" fill="#333">L’Arc</text><text x="160" y="312" text-anchor="middle" font-size="9" fill="#666">Schéma de principe : 12 avenues (sans orientation)</text></svg>`;}
+
+/* Plan des espaces de la visite (vue de face, d’après le livret) */
+function planSVG(closed){closed=closed||{};
+ const z=(k)=>ZONES[k].col,cl=k=>closed[k]?'0.35':'1';
+ const dot=(k,x,y)=>`<circle cx="${x}" cy="${y}" r="13" fill="${z(k)}" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${k}</text>`;
+ return `<svg viewBox="0 0 360 270" role="img" aria-label="Plan des cinq espaces de la visite" style="width:100%;height:auto;background:#fff;border-radius:12px">
+<ellipse cx="180" cy="216" rx="172" ry="42" fill="${z('A')}" opacity=".18"/>
+<ellipse cx="180" cy="212" rx="128" ry="28" fill="${z('B')}" opacity=".28"/>
+<path d="M30 252Q180 236 330 252" fill="none" stroke="${z('A')}" stroke-width="4" stroke-dasharray="8 6"/>
+<rect x="96" y="112" width="62" height="98" fill="#efe5c6" stroke="#9c8a5a" stroke-width="2"/><rect x="202" y="112" width="62" height="98" fill="#efe5c6" stroke="#9c8a5a" stroke-width="2"/>
+<rect x="96" y="112" width="62" height="98" fill="${z('B')}" opacity=".35"/><rect x="202" y="112" width="62" height="98" fill="${z('B')}" opacity=".35"/>
+<path d="M158 210V150A22 22 0 0 1 202 150V210Z" fill="${z('C')}" opacity=".6" stroke="${z('C')}" stroke-width="2"/>
+<rect x="92" y="90" width="176" height="22" fill="${z('D')}" opacity="${cl('D')}" stroke="#fff"/><rect x="88" y="58" width="184" height="32" fill="${z('D')}" opacity=".78" stroke="#fff"/>
+<rect x="84" y="46" width="192" height="12" fill="${z('E')}" opacity="${cl('E')}" stroke="#fff"/>
+<text x="180" y="105" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">entresol (1er étage)</text><text x="180" y="78" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">salle de l’attique</text>
+${dot('E',48,52)}<line x1="61" y1="52" x2="84" y2="52" stroke="${z('E')}" stroke-width="2"/>
+${dot('D',48,92)}<line x1="61" y1="92" x2="90" y2="92" stroke="${z('D')}" stroke-width="2"/>
+${dot('C',180,175)}
+${dot('B',60,170)}<line x1="73" y1="172" x2="98" y2="180" stroke="${z('B')}" stroke-width="2"/>
+${dot('A',30,232)}
+<text x="180" y="262" text-anchor="middle" font-size="9" fill="#444">tunnel piéton sous la place (pointillés)</text>
+<text x="300" y="170" font-size="9" fill="#444">piliers</text><text x="300" y="228" font-size="9" fill="#444">parvis</text></svg>`;}
+
+/* ============ OUTILS ============ */
+'use strict';
+const APPNAME='Mission Arc de Triomphe';
+const ARC={lat:48.87361,lng:2.29500,radius:450};
+const SIGN='Application créée par Benoît Darlon avec l’aide de l’IA - benoit.darlon@ac-bordeaux.fr';
+const LS_KEY='mat.v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fr=s=>String(s).replace(/ ([?!:;»])/g,' $1').replace(/« /g,'« ');
+const E=s=>esc(fr(s));
+const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+const rid=()=>Math.random().toString(36).slice(2,9);
+function hash(s){let h=2166136261;for(const c of String(s)){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function shuf(arr,seed){const a=arr.slice();let x=seed||1;const r=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296;};for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function fmtDur(ms){ms=Math.max(0,ms|0);const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60;return (h?h+':':'')+String(m).padStart(h?2:1,'0')+':'+String(r).padStart(2,'0');}
+function dist(a,b,c,d){const R=6371e3,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;const h=Math.sin(x/2)**2+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+const ALLDEFIS={};MISSIONS.forEach(m=>m.defis.forEach(d=>{d.m=m.id;ALLDEFIS[d.id]=d;}));
+const ALLFAITS=[];MISSIONS.forEach(m=>m.fiche.faits.forEach(f=>ALLFAITS.push(f)));
+const REQ=m=>m.defis.filter(d=>!d.bonus);
+const CORE=m=>m.defis.filter(d=>d.core);
+const maxScore=()=>MISSIONS.reduce((s,m)=>s+CORE(m).reduce((a,d)=>a+d.pts,0),0)+EQUIPE_BONUS+Object.values(FINAL_BONUS).reduce((a,b)=>a+b,0);
+
+/* ============ STOCKAGE ============ */
+let DB={teams:{},current:null,settings:{code:'7413',closed:{}},imports:{}};
+function load(){try{const r=localStorage.getItem(LS_KEY);if(r)DB=Object.assign(DB,JSON.parse(r));}catch(e){}
+ DB.settings=Object.assign({code:'7413',closed:{}},DB.settings||{});DB.settings.closed=DB.settings.closed||{};DB.teams=DB.teams||{};DB.imports=DB.imports||{};}
+function save(){const t=DB.teams[DB.current];if(t)t.upd=Date.now();try{localStorage.setItem(LS_KEY,JSON.stringify(DB));}catch(e){toast('Mémoire pleine : exporte ton fichier équipe');}}
+const mem=new Map();let idb=null;
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('mat',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{idb=r.result;res();};r.onerror=()=>res();r.onblocked=()=>res();}catch(e){res();}});}
+function kvGet(k){return new Promise(res=>{if(!idb)return res(mem.get(k));try{const q=idb.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result===undefined?mem.get(k):q.result);q.onerror=()=>res(mem.get(k));}catch(e){res(mem.get(k));}});}
+function kvSet(k,v){mem.set(k,v);return new Promise(res=>{if(!idb)return res();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>res();}catch(e){res();}});}
+function kvDel(k){mem.delete(k);return new Promise(res=>{if(!idb)return res();try{const t=idb.transaction('kv','readwrite');t.objectStore('kv').delete(k);t.oncomplete=()=>res();t.onerror=()=>res();}catch(e){res();}});}
+const PH={}; // cache photos "teamId:key" -> dataURL
+async function loadPhotos(t){if(!t)return;for(const k of Object.keys(t.photos||{})){const id=t.id+':'+k;if(!PH[id]){const v=await kvGet('photo:'+id);if(v)PH[id]=v;}}}
+function fileToDataURL(file,max=1280,q=.78){return new Promise((res,rej)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',q));};img.onerror=()=>{URL.revokeObjectURL(url);rej();};img.src=url;});}
+
+/* ============ ÉQUIPE / SCORE ============ */
+const T=()=>DB.teams[DB.current];
+const S=id=>{const t=T();return t.d[id]||(t.d[id]={wrong:0,hints:0});};
+function newTeam({nom,role,membres}){const id=rid();return DB.teams[id]={id,nom,role,membres,created:Date.now(),d:{},sceaux:{},photos:{},bonus:{},f:{},avant:['','',''],charte:false,checkin:null,start:null,end:null};}
+function scoreOf(t){let s=0;for(const k in t.d)if(t.d[k].done)s+=t.d[k].pts||0;for(const k in(t.bonus||{}))s+=t.bonus[k];return s;}
+const sealsOf=t=>MISSIONS.filter(m=>t.sceaux[m.id]);
+const missionDone=(t,m)=>CORE(m).every(d=>t.d[d.id]&&t.d[d.id].done);
+const roleOf=t=>ROLES.find(r=>r.id===t.role)||ROLES[0];
+function medal(t){const r=Math.min(1,scoreOf(t)/maxScore());return r>=.8?{n:'Or',e:'🥇'}:r>=.6?{n:'Argent',e:'🥈'}:{n:'Bronze',e:'🥉'};}
+function nextRavivage(){const n=new Date(),d=new Date(n);d.setHours(18,30,0,0);if(n-d>30*60000)d.setDate(d.getDate()+1);return d;}
+
+/* ============ UI : toast, modal ============ */
+let toastT;function toast(m){const el=$('#toast');el.textContent=m;el.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('on'),2600);}
+function modal(html){closeModal();const m=document.createElement('div');m.className='modal';m.id='modal';m.innerHTML='<div role="dialog" aria-modal="true">'+html+'</div>';document.body.appendChild(m);}
+function closeModal(){const m=$('#modal');if(m)m.remove();}
+let PROF_OK=false;
+function askCode(then){modal(`<h3>🔐 Code enseignant</h3><p class="muted small">Saisis le code pour continuer.</p><input type="password" id="codein" inputmode="numeric" autocomplete="off" placeholder="Code"><div class="fb ko" id="codefb"></div><div class="row"><button class="btn" data-a="codeok">Valider</button><button class="btn ghost" data-a="closemodal">Annuler</button></div>`);ASK_THEN=then;setTimeout(()=>{const i=$('#codein');i&&i.focus();},50);}
+let ASK_THEN=null;
+
+/* ============ ROUTEUR ============ */
+let view={n:'home'};
+function go(n,p,push=true){view=Object.assign({n},p||{});if(push)try{history.pushState({v:view},'');}catch(e){}render();window.scrollTo(0,0);}
+window.addEventListener('popstate',e=>{if(e.state&&e.state.v){view=e.state.v;render();}else{view={n:'home'};render();}});
+function bar(title,sub,back){const t=T();return `<div class="stripe"></div><header class="top"><div class="top-in">${back?`<button class="iconbtn" data-a="back" aria-label="Retour">‹</button>`:''}<div class="ttl">${E(title)}${sub?`<small>${E(sub)}</small>`:''}</div>${t&&view.n!=='home'&&view.n!=='prof'?`<span class="pill" id="score">⭐ ${scoreOf(t)}</span>`:''}</div></header>`;}
+function sealsRow(t){return `<div class="seals">${MISSIONS.map(m=>`<div class="seal${t.sceaux[m.id]?'':' off'}" title="${E(m.sceau.nom)}">${m.roman}</div>`).join('')}</div>`;}
+function updateHeader(){const t=T(),el=$('#score');if(t&&el)el.textContent='⭐ '+scoreOf(t);}
+
+/* ============ DÉFIS ============ */
+const ICONS={qcm:'🧠',num:'🔢',txt:'✍️',ordre:'↕️',assoc:'🔗',photo:'📷',libre:'💬',silence:'🕯️'};
+const zoneOf=d=>ZONES[d.zone]||ZONES.B;
+const isClosed=d=>!!(DB.settings.closed&&DB.settings.closed[d.zone]);
+function defiCard(d){
+ const s=S(d.id),open=view.open===d.id,z=zoneOf(d);
+ return `<section class="defi${s.done?' done':''}${d.bonus?' bonus':''}" id="d-${d.id}" style="border-left:6px solid ${z.col}">
+ <button class="defi-h" data-a="toggle" data-id="${d.id}" aria-expanded="${open}"><span class="defi-ic">${s.done?'✓':ICONS[d.type]}</span><span class="defi-t"><b>${E(d.titre)}</b><small>${z.emoji} ${z.id}${d.sub?' · '+E(d.sub):''}${d.core?' · essentiel':''}${d.bonus?' · bonus':''} · ${s.done?'+'+s.pts:d.pts} pts</small></span><span class="chev">▾</span></button>
+ <div class="defi-b"${open?'':' hidden'}>${defiBody(d,s)}</div></section>`;}
+function hintsHtml(d,s){let h='';for(let i=0;i<(s.hints||0);i++)h+=`<div class="hint">💡 ${E(d.hints[i])}</div>`;return h;}
+function actions(d,s,label){
+ const more=(s.hints||0)<(d.hints||[]).length,closed=isClosed(d);
+ return `<div class="row"><button class="btn" data-a="check" data-id="${d.id}">${label||'Valider'}</button>${more?`<button class="btn ghost small" data-a="hint" data-id="${d.id}">💡 Indice (−3 pts)</button>`:''}</div>${d.doc&&d.obs&&!closed&&!s.secours?`<div class="row" style="margin-top:6px"><button class="btn ghost small" data-a="secours" data-id="${d.id}">📄 Je ne trouve pas : voir le document (−4 pts)</button></div>`:''}<div class="fb" id="fb-${d.id}"></div><button class="link" data-a="tvalid" data-id="${d.id}">🔓 Validation par l’enseignant</button>`;}
+function defiBody(d,s){
+ let h=`<p class="q">${E(d.q)}</p>`;
+ if(d.obs&&d.ou)h+=`<div class="ou">🔎 <b>Où chercher :</b> ${E(d.ou)}</div>`;
+ if(s.done)return h+doneView(d,s);
+ const closed=isClosed(d);
+ if(closed&&d.obs)h+=`<div class="fb info">🚫 Cet espace n’est pas accessible aujourd’hui${d.doc?' : travaille avec le document ci-dessous.':'. Choisis une photo de ta galerie ou demande la validation à ton enseignant.'}</div>`;
+ if(d.doc&&d.obs&&(closed||s.secours))h+=docHtml(d);
+ h+=hintsHtml(d,s);
+ switch(d.type){
+  case 'qcm':{const sel=s.sel||[];h+=d.multi?'<p class="muted small">Plusieurs réponses possibles.</p>':'';
+   h+=d.opts.map((o,i)=>`<button class="opt${sel.includes(i)?' sel':''}${(s.bad||[]).includes(i)?' bad':''}" data-a="opt" data-id="${d.id}" data-i="${i}"${(s.bad||[]).includes(i)?' disabled':''}>${E(o)}</button>`).join('');
+   return h+actions(d,s);}
+  case 'num':return h+`<input type="number" inputmode="numeric" data-in="${d.id}" value="${esc(s.val||'')}" placeholder="${esc(d.ph||'')}">`+actions(d,s);
+  case 'txt':return h+`<input type="text" data-in="${d.id}" value="${esc(s.val||'')}" placeholder="${esc(d.ph||'')}" autocomplete="off" autocapitalize="sentences">`+actions(d,s);
+  case 'ordre':{s.seq=s.seq||[];const n=d.items.length;
+   const pool=shuf(d.items.map((_,i)=>i),hash(T().id+d.id)).filter(i=>!s.seq.includes(i));
+   const ax=d.sens==='chrono'?['◀ plus ancien','plus récent ▶']:['◀ début','fin ▶'];
+   h+=`<p class="muted small">Touche les cartes <b>une par une, dans l’ordre</b>. Touche une carte placée pour la retirer.</p><div class="axe"><span>${ax[0]}</span><i></i><span>${ax[1]}</span></div><div class="frise">${s.seq.length?s.seq.map((ix,p)=>`<button class="ord${s.okpos?(s.okpos[p]?' good':' bad'):''}" data-a="ordrm" data-id="${d.id}" data-p="${p}"><span class="n">${p+1}</span><span>${E(d.items[ix])}</span><span class="x">✕</span></button>`).join(''):'<p class="muted small" style="margin:6px">Ta frise est vide. Choisis la première carte…</p>'}</div>`;
+   h+=pool.length?`<p class="muted small" style="margin:10px 0 2px">Cartes restantes (${pool.length}) :</p>`+pool.map(i=>`<button class="ordcard" data-a="ordadd" data-id="${d.id}" data-i="${i}">${E(d.items[i])}</button>`).join(''):'';
+   return h+actions(d,s,'Valider mon classement');}
+  case 'assoc':{if(!s.ro)s.ro=shuf(d.pairs.map((_,i)=>i),hash(T().id+d.id));const sel=s.asel||{};
+   h+=d.pairs.map((p,i)=>`<div class="assoc"><b>${E(p[0])}</b><select data-as="${d.id}" data-i="${i}"><option value="">— choisis —</option>${s.ro.map(j=>`<option value="${j}"${String(sel[i])===String(j)?' selected':''}>${E(d.pairs[j][1])}</option>`).join('')}</select></div>`).join('');
+   return h+actions(d,s);}
+  case 'photo':{const pk=T().id+':'+d.key;const img=PH[pk];
+   return h+(img?`<img class="photo-prev" src="${img}" alt="Aperçu">`:'')+`<input type="file" accept="image/*" capture="environment" hidden data-file="${d.id}"><input type="file" accept="image/*" hidden data-file="${d.id}" data-gal="${d.id}"><div class="row"><button class="btn or" data-a="shoot" data-id="${d.id}">📷 ${img?'Refaire':'Prendre la photo'}</button><button class="btn ghost" data-a="gallery" data-id="${d.id}">🖼 Depuis la galerie</button></div><p class="muted small">Pas de flash. Pas de selfie devant la tombe.</p><div class="fb" id="fb-${d.id}"></div><button class="link" data-a="tvalid" data-id="${d.id}">🔓 Validation par l’enseignant</button>`;}
+  case 'libre':{const v=s.val||'';
+   return h+`<textarea data-in="${d.id}" placeholder="${esc(d.ph||'')}">${esc(v)}</textarea><div class="muted small" id="cnt-${d.id}">${v.trim().length}/${d.min} caractères minimum · réponse libre, relue par ton enseignant</div><div class="row"><button class="btn" data-a="check" data-id="${d.id}">Enregistrer</button></div><div class="fb" id="fb-${d.id}"></div>`;}
+  case 'silence':return h+`<div class="center"><svg class="flame" viewBox="-20 -30 40 50" aria-hidden="true"><path d="M0 -28C8 -14 14 -6 9 6C6 13 -6 13 -9 6C-14 -6 -4 -14 0 -28Z" fill="#e3b64f"/><path d="M0 -10C4 -4 6 0 3 6C1 9 -1 9 -3 6C-6 0 -2 -4 0 -10Z" fill="#c8283c"/></svg><div class="countdown" id="sil-${d.id}">${d.secs}</div></div><div class="row"><button class="btn or" data-a="silstart" data-id="${d.id}">Commencer le silence</button></div><div class="fb" id="fb-${d.id}"></div>`;
+ }
+ return h;
+}
+function doneView(d,s){
+ let h=`<div class="fb ok">✅ Validé${s.teacher?' par l’enseignant':''} · +${s.pts} pts</div>`;
+ if(d.type==='libre')h+=`<div class="fb info">« ${E(s.val||'')} »</div>`;
+ else if(d.type==='photo'){const img=PH[T().id+':'+d.key];if(img)h+=`<img class="photo-prev" src="${img}" alt="Ta photo">`;}
+ else if(d.type==='qcm'&&!d.multi)h+=`<div class="opt good">${E(d.opts[d.a])}</div>`;
+ else if(d.type==='qcm')h+=d.a.map(i=>`<div class="opt good">${E(d.opts[i])}</div>`).join('');
+ else if(d.type==='ordre')h+=d.items.map((x,i)=>`<div class="ord good"><span class="n">${i+1}</span><span>${E(x)}</span></div>`).join('');
+ else if(d.type==='assoc')h+=d.pairs.map(p=>`<div class="opt good"><b>${E(p[0])}</b> → ${E(p[1])}</div>`).join('');
+ else if(d.type==='txt'||d.type==='num')h+=`<div class="opt good">${E(s.val||'')}</div>`;
+ if(d.expl)h+=`<p class="small muted">${E(d.expl)}</p>`;
+ return h;}
+function refresh(d,msg,cls){const el=document.getElementById('d-'+d.id);if(!el)return;const tmp=document.createElement('div');tmp.innerHTML=defiCard(d);const n=tmp.firstElementChild;el.replaceWith(n);if(msg){const f=n.querySelector('#fb-'+d.id);if(f){f.className='fb '+(cls||'');f.innerHTML=msg;}}updateHeader();}
+function win(d,opt={}){const s=S(d.id);s.done=true;s.pts=Math.max(Math.round(d.pts*.4),d.pts-2*(s.wrong||0)-3*(s.hints||0)-(s.secours?4:0));if(opt.teacher){s.teacher=1;s.pts=Math.round(d.pts*.5);}s.ts=Date.now();save();refresh(d);afterDone(d);}
+function afterDone(d){const m=MISSIONS.find(x=>x.id===d.m),t=T();
+ if(roleOf(t).mission===m.id&&!t.bonus.equipe&&REQ(m).every(x=>t.d[x.id]&&t.d[x.id].done)){t.bonus.equipe=EQUIPE_BONUS;toast('⭐ Mission d’équipe maîtrisée : +'+EQUIPE_BONUS+' pts');}
+ if(missionDone(t,m)&&!t.sceaux[m.id]){t.sceaux[m.id]=Date.now();save();updateHeader();setTimeout(()=>sealModal(m),500);}else{save();updateHeader();}}
+function sealModal(m){const t=T();
+ modal(`<div class="center"><div class="seal big">${m.roman}</div><h2 style="margin-top:12px">${E(m.sceau.nom)}</h2><p>Tu as trouvé le fragment <b style="font-family:var(--serif);letter-spacing:.08em">« ${E(m.sceau.mots)} »</b></p></div>
+ <div class="fiche"><h3>📌 Ce que tu retiens</h3><ul>${m.fiche.faits.map(f=>`<li>${E(f.t)}</li>`).join('')}</ul><p class="card" style="background:var(--pierre2)"><b>Pour réfléchir :</b> ${E(m.fiche.reflechir)}</p></div>
+ <div class="row"><button class="btn or block" data-a="sealback">${REQ_ALL_DONE()?'Ouvrir le Livre d’or ➜':'Retour à la carte'}</button></div>`);}
+const REQ_ALL_DONE=()=>MISSIONS.every(m=>T().sceaux[m.id]);
+
+const CHECKS={
+ qcm(d,s){if(d.multi){const sel=(s.sel||[]).slice().sort().join(),a=d.a.slice().sort().join();return sel===a;}return (s.sel||[])[0]===d.a;},
+ num(d,s){const v=parseFloat(String(s.val||'').replace(',','.'));return v===d.a;},
+ txt(d,s){const n=' '+norm(s.val)+' ';if(d.check==='dates1418')return /\b1914\b/.test(n)&&/\b1918\b/.test(n);return LISTS[d.check].some(w=>n.includes(' '+w+' '));},
+ ordre(d,s){return (s.seq||[]).length===d.items.length&&s.seq.every((v,i)=>v===i);},
+ assoc(d,s){const a=s.asel||{};return d.pairs.every((p,i)=>String(a[i])===String(i));}
+};
+
+/* ============ FICHE IMPRIMABLE : documents de secours (+ réponses) ============ */
+function svgDoc(k){return ({facade:facadeSVG,tombe:tombeSVG,etoile:etoileSVG})[k]();}
+function docHtml(d){const c=d.doc;if(!c)return '';
+ return `<div class="docbox"><b>📄 ${E(c.t)}</b>${c.svg?`<div class="docsvg">${svgDoc(c.svg)}</div>`:''}${(c.txt||[]).map(p=>`<p>${E(p)}</p>`).join('')}${c.list?`<ul class="doclist">${c.list.map(x=>`<li>${E(x)}</li>`).join('')}</ul>`:''}</div>`;}
+function ficheHTML(withAnswers){
+ const pre=withAnswers?'Fiche enseignant':'Documents de secours';
+ let h=`<div class="fpage"><h1>Mission Arc de Triomphe</h1><h2>${pre} — ${withAnswers?'documents et réponses':'à distribuer aux équipes'}</h2>
+ <p>${withAnswers?'Cette fiche réunit, pour chaque défi à observer sur place, <b>le document de secours</b> (à donner aux élèves si l’espace est fermé ou si l’indice est introuvable) et <b>la réponse attendue</b>.':'Si un indice est introuvable sur place ou si un espace est fermé, les équipes utilisent ces documents pour répondre aux questions. Chaque document correspond à un défi de l’application.'}</p>
+ <h3>Les 5 espaces de la visite</h3><div style="max-width:380px">${planSVG()}</div>
+ <table class="ftab"><tr><th>Espace</th><th>Description</th><th>Consigne</th></tr>${Object.values(ZONES).map(z=>`<tr><td style="color:${z.col};font-weight:700">${z.emoji} ${z.id} · ${E(z.nom)}</td><td>${E(z.desc)}</td><td>${E(z.rule)}</td></tr>`).join('')}</table>
+ <p><b>Parcours conseillé :</b> A (place et tunnel) → B (parvis et piliers) → C (sous la voûte) → D (intérieur : escaliers, entresol, salle de l’attique) → E (terrasse, bonus). Les espaces D et E dépendent des conditions d’accès du jour.</p>
+ <p class="small">Sources : guide enseignant, livret de visite en FALC et dossiers thématiques du Centre des monuments nationaux (« Un symbole de la République », « Le Soldat inconnu »).</p></div>`;
+ MISSIONS.forEach(m=>{
+  const list=withAnswers?m.defis:m.defis.filter(d=>d.doc&&d.obs);
+  if(!list.length)return;
+  h+=`<div class="fpage"><h2>Mission ${m.roman} · ${E(m.titre)}</h2><p class="small">Espaces : ${m.zones.map(k=>ZONES[k].emoji+' '+k+' '+E(ZONES[k].nom)).join(' · ')}</p>${withAnswers?`<p class="fnote"><b>Point pédagogique :</b> ${E(m.fiche.pedago)}</p>`:''}`;
+  list.forEach(d=>{const z=ZONES[d.zone];
+   h+=`<div class="fdefi" style="border-left:6px solid ${z.col}"><div class="fh"><b>${E(d.titre)}</b> <span class="small">· ${z.emoji} ${z.id} ${E(z.nom)}${d.sub?' · '+E(d.sub):''}${d.core?' · essentiel':''}${d.bonus?' · bonus':''} · ${d.pts} pts</span></div><p>${E(d.q)}</p>${d.obs&&d.ou?`<p class="small">🔎 <b>Où chercher :</b> ${E(d.ou)}</p>`:''}${d.obs?docHtml(d):''}${withAnswers?`<p class="fans">✅ <b>Réponse :</b> ${E(answerOf(d))}${d.expl?`<br><span class="small">${E(d.expl)}</span>`:''}</p>`:''}</div>`;});
+  h+='</div>';});
+ h+=`<p class="small center">${E(SIGN)}</p>`;
+ return h;}
+function printFiche(withAnswers){const p=$('#print');p.innerHTML=ficheHTML(withAnswers);document.body.classList.add('printing');setTimeout(()=>{window.print();},200);}
+window.addEventListener('afterprint',()=>{document.body.classList.remove('printing');});
+
+/* ============ ÉCRANS ============ */
+const ARCPATH='M22 35H178V160H128V96A28 28 0 0 0 72 96V160H22Z';
+const ARCSVG=`<svg viewBox="0 0 200 172" aria-hidden="true"><defs><linearGradient id="st" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3e7c6"/><stop offset="1" stop-color="#c9b583"/></linearGradient></defs><rect x="14" y="14" width="172" height="12" fill="url(#st)"/><rect x="10" y="26" width="180" height="9" fill="url(#st)"/><path d="${ARCPATH}" fill="url(#st)"/><rect x="30" y="46" width="34" height="14" fill="none" stroke="#9c8a5a" stroke-width="2"/><rect x="136" y="46" width="34" height="14" fill="none" stroke="#9c8a5a" stroke-width="2"/><rect x="28" y="84" width="36" height="58" rx="3" fill="none" stroke="#9c8a5a" stroke-width="2"/><rect x="136" y="84" width="36" height="58" rx="3" fill="none" stroke="#9c8a5a" stroke-width="2"/><path d="M100 152C107 141 111 135 107 127C105 121 95 121 93 127C89 135 93 141 100 152Z" fill="#e3b64f"/><path d="M100 148c3-5 5-8 3-12-1-3-5-3-6 0-2 4 1 7 3 12z" fill="#c8283c"/><rect x="6" y="160" width="188" height="8" fill="#9c8a5a"/></svg>`;
+const FLAMESVG='<svg class="flame" viewBox="-20 -30 40 50" aria-hidden="true"><path d="M0 -28C8 -14 14 -6 9 6C6 13 -6 13 -9 6C-14 -6 -4 -14 0 -28Z" fill="#e3b64f"/><path d="M0 -10C4 -4 6 0 3 6C1 9 -1 9 -3 6C-6 0 -2 -4 0 -10Z" fill="#c8283c"/></svg>';
+let offlineReady=false;
+
+function nextStep(t){if(!t.charte)return 'charte';if(!t.avantDone)return 'avant';return 'hub';}
+async function openTeam(id){DB.current=id;save();await loadPhotos(T());go(nextStep(T()));}
+
+function vHome(){
+ const teams=Object.values(DB.teams).sort((a,b)=>(b.upd||0)-(a.upd||0));
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;
+ return bar(APPNAME,'Escape game · mémoire & citoyenneté')+`<main>
+ <div class="hero">${ARCSVG}<h1>Mission<br>Arc de Triomphe</h1><p>Escape game sur place · 3e CDSG</p><span class="tag">Mémoire · Citoyenneté · Défense</span></div>
+ <div class="card"><h2>🕯️ Le Livre d’or est verrouillé</h2><p>Chaque soir à 18 h 30, la Flamme du Souvenir est ravivée sous l’Arc. Ce soir, le Livre d’or de la cérémonie est <b>verrouillé</b> : six sceaux ont été dispersés dans le monument.</p><p>Seule une équipe qui <b>observe vraiment les lieux</b> saura les retrouver. Les réponses sont sur place : sur le sol, les piliers, sous la voûte, à l’intérieur et au sommet. Si un indice reste introuvable, un document de secours t’aide.</p>
+ <div class="row"><button class="btn or block" data-a="newteam">▶ Nouvelle équipe</button></div></div>
+ ${teams.length?`<div class="card"><h3>Reprendre</h3>${teams.map(t=>`<button class="mcard" data-a="resume" data-id="${t.id}"><div class="seal">${roleOf(t).emoji}</div><div class="mt"><b>${E(t.nom)}</b><small>${E(roleOf(t).nom)} · ${sealsOf(t).length}/${MISSIONS.length} sceaux · ${scoreOf(t)} pts</small></div><span>›</span></button>`).join('')}</div>`:''}
+ <div class="card"><div class="row" style="margin-top:0"><button class="btn ghost" data-a="aide">📘 Règles & infos pratiques</button><button class="btn ghost" data-a="prof">🔐 Espace enseignant</button></div>
+ <p class="small muted" style="margin-top:12px">${offlineReady?'✅ Application prête : elle fonctionne <b>sans connexion</b> (photos et réponses restent sur cet appareil).':'⏳ Première ouverture : reste connecté quelques secondes pour charger l’application hors ligne.'}</p>
+ ${ios?'<p class="small muted">📱 iPhone / iPad : touche Partager puis « Sur l’écran d’accueil » pour l’installer.</p>':''}</div>
+ <p class="small muted center">${E(SIGN)}</p></main>`;}
+
+function vNew(){
+ return bar('Nouvelle équipe','',true)+`<main><div class="card"><h2>Crée ton équipe</h2>
+ <label class="f" for="tn">Nom de l’équipe</label><input type="text" id="tn" value="${esc(view.tn||'')}" placeholder="Ex. Les Sentinelles" maxlength="30" autocomplete="off">
+ <label class="f" for="tm">Prénoms des membres (facultatif)</label><input type="text" id="tm" value="${esc(view.tm||'')}" placeholder="Ex. Lina, Hugo, Maëlle, Yanis" maxlength="80" autocomplete="off">
+ <label class="f">Ton rôle dans la visite</label>
+ ${ROLES.map(r=>`<button class="mcard${view.role===r.id?' mine':''}" data-a="pickrole" data-id="${r.id}"><div class="seal">${r.emoji}</div><div class="mt"><b>${E(r.nom)}</b><small>${E(r.desc)} · Mission ${MISSIONS.find(m=>m.id===r.mission).roman} prioritaire</small></div></button>`).join('')}
+ <p class="small muted">Chaque équipe a une mission prioritaire, mais tout le monde peut faire toutes les missions.</p>
+ <div class="row"><button class="btn or block" data-a="createteam">Continuer ➜</button></div></div></main>`;}
+
+function vCharte(){const t=T();
+ return bar('Charte du visiteur',t.nom,true)+`<main><div class="card"><h2>🤝 Avant d’entrer en mission</h2><p>Un lieu de mémoire se visite avec respect. Coche chaque engagement pour continuer.</p>
+ ${CHARTE.map((c,i)=>`<label class="opt" style="display:flex;gap:10px;align-items:flex-start"><input type="checkbox" data-ck="${i}" style="width:24px;height:24px;flex:none;margin-top:2px"><span>${E(c)}</span></label>`).join('')}
+ <div class="row"><button class="btn or block" id="charteok" data-a="charteok" disabled>Je m’engage ➜</button></div></div></main>`;}
+
+function vAvant(){const t=T();
+ return bar('Avant la visite',t.nom,true)+`<main><div class="card"><h2>💭 Tes idées de départ</h2><p>Réponds <b>spontanément</b>, sans chercher. À la fin de la mission, tu compareras avec ce que tu auras appris.</p>
+ ${AVANT_Q.map((q,i)=>`<label class="f" for="av${i}">${E(q)}</label><textarea id="av${i}" data-av="${i}" style="min-height:80px">${esc(t.avant[i]||'')}</textarea>`).join('')}
+ <div class="row"><button class="btn or" data-a="avantok">Continuer ➜</button><button class="btn ghost" data-a="avantskip">Passer</button></div></div></main>`;}
+
+function zchips(m){return m.zones.map(k=>`<span class="zchip" style="background:${ZONES[k].col}" title="${E(ZONES[k].nom)}">${k}</span>`).join('');}
+function vHub(){const t=T();if(!t.start){t.start=Date.now();save();}
+ const done=sealsOf(t).length,N=MISSIONS.length,rv=nextRavivage(),allDone=done===N,mine=roleOf(t).mission,cl=DB.settings.closed||{};
+ const closedList=Object.keys(cl).filter(k=>cl[k]);
+ return bar(t.nom,roleOf(t).emoji+' '+roleOf(t).nom,true)+`<main>
+ <div class="card"><div class="row" style="margin:0;justify-content:space-between"><b>Sceaux retrouvés : ${done}/${N}</b><span class="muted">⏱ <span id="chrono">${fmtDur(Date.now()-t.start)}</span></span></div>
+ <div class="progress" style="margin-top:8px"><i style="width:${done*100/N}%"></i></div>${sealsRow(t)}
+ <p class="small muted center" id="rv">${ravText(rv)}</p></div>
+ <details class="card" open><summary>🗺️ Plan des 5 espaces</summary>${planSVG(cl)}
+  <div style="margin-top:8px">${Object.values(ZONES).map(z=>`<p class="small" style="margin:6px 0"><span class="zchip" style="background:${z.col}">${z.id}</span> <b>${z.emoji} ${E(z.nom)}</b>${cl[z.id]?' <span class="badge" style="background:var(--kobg);color:var(--ko)">fermé aujourd’hui</span>':''}<br><span class="muted">${E(z.desc)}</span><br><i>${E(z.rule)}</i></p>`).join('')}</div>
+  <p class="small"><b>Parcours conseillé :</b> A → B → C → D → E.</p>${closedList.length?`<p class="fb info">Espace(s) non accessible(s) aujourd’hui : ${closedList.join(', ')}. Les défis concernés se font avec les documents de secours.</p>`:''}</details>
+ <h3 style="margin:16px 2px 8px">Les missions</h3>
+ ${MISSIONS.map(m=>{const d=CORE(m).filter(x=>t.d[x.id]&&t.d[x.id].done).length,n=CORE(m).length,ex=m.defis.filter(x=>!x.core&&t.d[x.id]&&t.d[x.id].done).length,exn=m.defis.filter(x=>!x.core).length,ok=!!t.sceaux[m.id];
+  return `<button class="mcard${m.id===mine?' mine':''}${ok?' done':''}" data-a="mission" data-id="${m.id}"><div class="seal${ok?'':' off'}">${m.roman}</div><div class="mt"><b>${E(m.titre)}${m.id===mine?'<span class="badge">ton équipe</span>':''}${ok?'<span class="badge ok">✓ sceau</span>':''}</b><small>Espaces ${zchips(m)}</small><small>${d}/${n} défis essentiels · ${ex}/${exn} pour aller plus loin</small></div><span>›</span></button>`;}).join('')}
+ <div class="lock${allDone?'':' off'}"><div style="font-size:2rem">📖</div><h3 style="margin:4px 0;color:var(--or2)">Le Livre d’or</h3><p class="small" style="margin:0 0 10px">${allDone?'Les '+N+' sceaux sont réunis. Ouvre le Livre d’or !':'Réunis les '+N+' sceaux (défis essentiels de chaque mission) pour le déverrouiller.'}</p><button class="btn or" data-a="final"${allDone?'':' disabled'}>${t.f.done?'Revoir la fin':'Ouvrir le Livre d’or'}</button></div>
+ <div class="row"><button class="btn ghost small" data-a="aide">📘 Règles & infos</button><button class="btn ghost small" data-a="home">↩ Changer d’équipe</button></div>
+ <p class="small muted center" style="margin-top:16px">${E(SIGN)}</p></main>`;}
+function ravText(d){const ms=d-Date.now();if(ms<=0)return '🔥 C’est l’heure du ravivage de la Flamme (18 h 30) !';return '🔥 Prochain ravivage de la Flamme dans '+fmtDur(ms)+' (18 h 30)';}
+
+function vMission(){const t=T(),m=MISSIONS.find(x=>x.id===view.id);
+ if(view.open===undefined){const f=m.defis.find(d=>!(t.d[d.id]&&t.d[d.id].done));view.open=f?f.id:null;}
+ const mine=roleOf(t).mission===m.id,cl=DB.settings.closed||{};
+ const order=['A','B','C','D','E'].filter(k=>m.defis.some(d=>d.zone===k));
+ const groups=order.map(k=>{const z=ZONES[k],ds=m.defis.filter(d=>d.zone===k);
+  return `<div class="zonehead" style="background:${z.col}"><span class="zl">${z.id}</span><div><b>${z.emoji} ${E(z.nom)}</b>${cl[k]?' <span class="badge" style="background:#fff;color:var(--ko)">fermé aujourd’hui</span>':''}<small>${E(z.rule)}</small></div></div>${ds.map(defiCard).join('')}`;}).join('');
+ return bar('Mission '+m.roman+' · '+m.titre,t.nom,true)+`<main>
+ <div class="card"><div class="row" style="margin:0"><div class="seal${t.sceaux[m.id]?'':' off'}">${m.roman}</div><div style="flex:1;min-width:0"><b>${E(m.sceau.nom)}</b>${mine?'<span class="badge">mission de ton équipe</span>':''}<div class="small muted">Espaces ${zchips(m)} · ${CORE(m).length} défis essentiels</div></div></div><p style="margin-top:12px">${E(m.accroche)}</p>
+ ${m.id==='m3'?'<p class="fb info">🤫 Voix basse, pas de selfie, on ne marche pas sur la dalle de la tombe.</p>':''}${m.id==='m5'?'<p class="fb info">🚸 Rejoins l’Arc uniquement par le tunnel piéton. La terrasse est un bonus : la mission n’en dépend pas.</p>':''}${m.id==='m6'?'<p class="fb info">🪜 Intérieur : billet nécessaire, presque 200 marches (ascenseur sur demande à un agent). Pas de flash, on ne touche pas les œuvres. Espace fermé ? Utilise les documents de secours.</p>':''}
+ ${mine?'<p class="small muted">⭐ Mission de ton équipe : fais aussi les défis « pour aller plus loin » pour gagner le bonus d’équipe.</p>':''}</div>
+ ${groups}
+ ${t.sceaux[m.id]?`<div class="row"><button class="btn or" data-a="fiche" data-id="${m.id}">📌 Revoir ma fiche</button></div>`:''}
+ <div class="row"><button class="btn ghost" data-a="hub">↩ Retour à la carte</button></div></main>`;}
+
+/* ---------- LIVRE D'OR ---------- */
+function vFinal(){const t=T();t.f=t.f||{};const st=view.step||1;
+ const steps=`<div class="steps">${[1,2,3,4,5].map(i=>`<i class="${i<st?'on':i===st?'cur':''}"></i>`).join('')}</div>`;
+ let body='';
+ if(st===1)body=stepLock(t);else if(st===2)body=stepApres(t);else if(st===3)body=stepDebat(t);else if(st===4)body=stepExpo(t);else body=stepBilan(t);
+ return bar('Le Livre d’or','Étape '+st+'/5',true)+`<main>${steps}${body}</main>`;}
+
+function stepLock(t){
+ const seq=t.f.seq||[],pool=shuf(MISSIONS.map((_,i)=>i),hash(t.id)).filter(i=>!seq.includes(i));
+ if(t.f.lock)return `<div class="card center"><h2>📖 Le Livre d’or s’ouvre</h2>${FLAMESVG}<div class="inscr">${E(FINAL_PHRASE)}</div><p style="margin-top:14px">Cette phrase est gravée sur la dalle de la tombe du Soldat inconnu. Tu as reconstitué le message grâce à tes ${MISSIONS.length} sceaux.</p><p class="muted small">Si tu es devant la tombe, relis-la de loin, en silence : est-ce bien la même ? Quelles dates la suivent ?</p><div class="row" style="justify-content:center"><button class="btn or" data-a="fstep" data-s="2">Continuer ➜</button></div></div>`;
+ return `<div class="card"><h2>🔐 Le cadenas du Livre d’or</h2><p>Les ${MISSIONS.length} sceaux portent chacun un fragment d’une phrase célèbre, gravée sous l’Arc. <b>Remets les fragments dans l’ordre</b> pour reconstituer la phrase.</p>
+ <div class="slots" id="slots">${seq.length?seq.map((i,p)=>`<button class="chip" data-a="lockrm" data-p="${p}">${E(MISSIONS[i].sceau.mots)}</button>`).join(''):'<span class="muted small" style="text-transform:none;letter-spacing:0">Touche les fragments ci-dessous…</span>'}</div>
+ <div class="chips">${pool.map(i=>`<button class="chip" data-a="lockadd" data-i="${i}">${MISSIONS[i].roman} · ${E(MISSIONS[i].sceau.mots)}</button>`).join('')}</div>
+ <div class="row"><button class="btn or" data-a="lockcheck"${seq.length===MISSIONS.length?'':' disabled'}>Ouvrir le cadenas</button><button class="btn ghost" data-a="lockclear">Effacer</button></div><div class="fb" id="lockfb"></div></div>`;}
+
+function stepApres(t){
+ return `<div class="card"><h2>🔄 Avant / Après</h2><p>Voici ce que tu pensais au départ :</p>
+ ${AVANT_Q.map((q,i)=>`<p class="small"><b>${E(q)}</b><br><span class="muted">${t.avant[i]?'« '+E(t.avant[i])+' »':'(pas de réponse)'}</span></p>`).join('')}
+ <label class="f" for="apres">Qu’est-ce qui a changé dans ta façon de répondre, après la visite ?</label><textarea id="apres" data-fa="apres" placeholder="Maintenant je pense que…">${esc(t.f.apres||'')}</textarea>
+ <div class="row"><button class="btn or" data-a="apresok">Continuer ➜</button><button class="btn ghost" data-a="fstep" data-s="3">Passer</button></div><div class="fb" id="apfb"></div></div>`;}
+
+function stepDebat(t){const d=t.f.debat||(t.f.debat={pos:'',args:[],own:''});
+ const list=d.pos==='oui'?DEBAT.oui:d.pos==='nuance'?DEBAT.nuance:[];
+ return `<div class="card"><h2>🗣️ Le grand débat</h2><p class="q">« ${E(DEBAT.q)} »</p><p class="muted small">Il n’y a pas une seule bonne réponse. Choisis ta position, puis appuie-toi sur des arguments.</p>
+ <div class="chips"><button class="chip${d.pos==='oui'?' on':''}" data-a="dpos" data-v="oui">✅ Oui, clairement</button><button class="chip${d.pos==='nuance'?' on':''}" data-a="dpos" data-v="nuance">⚖️ Oui, mais à nuancer</button></div>
+ ${list.length?`<p><b>Choisis jusqu’à 2 arguments :</b></p>${list.map((a,i)=>`<button class="opt${d.args.includes(a)?' sel':''}" data-a="darg" data-i="${i}">${E(a)}</button>`).join('')}`:''}
+ <label class="f" for="down">Ton propre argument (avec un exemple vu sur place)</label><textarea id="down" data-fa="down" placeholder="Je pense que… parce que…">${esc(d.own||'')}</textarea>
+ <div class="row"><button class="btn or" data-a="debatok">Continuer ➜</button><button class="btn ghost" data-a="fstep" data-s="4">Passer</button></div><div class="fb" id="dbfb"></div></div>`;}
+
+const PLABEL={arc:'Portrait de l’Arc',sculpture:'Sculpture',plaque:'Plaque dorée',axe:'Les Champs-Élysées'};
+function stepExpo(t){const x=t.f.expo||(t.f.expo={titre:'',photo:'',faits:['','',''],symbole:'',perso:''});
+ if(!x.symbole&&t.d.m2d8&&t.d.m2d8.val)x.symbole=t.d.m2d8.val;
+ const unl=ALLFAITS.filter(f=>MISSIONS.some(m=>t.sceaux[m.id]&&m.fiche.faits.includes(f)));const pool=unl.length?unl:ALLFAITS;
+ const pk=Object.keys(t.photos||{}).filter(k=>PH[t.id+':'+k]);
+ return `<div class="card"><h2>🖼️ Ta page d’exposition</h2><p>Exposition numérique : <b>« L’Arc de Triomphe : de la gloire militaire à la mémoire nationale »</b>. Chaque équipe réalise une page, présentée aux autres classes.</p>
+ <label class="f" for="xt">Titre de votre page</label><input type="text" id="xt" data-ex="titre" maxlength="70" value="${esc(x.titre)}" placeholder="Ex. La Flamme qui ne s’éteint pas">
+ <label class="f">Photo prise pendant la visite</label>
+ ${pk.length?`<div class="chips">${pk.map(k=>`<button class="chip${x.photo===k?' on':''}" data-a="xphoto" data-k="${k}">${E(PLABEL[k]||k)}</button>`).join('')}</div>`:'<p class="small muted">Aucune photo : un dessin de l’Arc sera utilisé.</p>'}
+ <label class="f">Trois informations historiques</label>
+ ${[0,1,2].map(i=>`<select data-fs="${i}"><option value="">— choisir un fait retenu —</option>${pool.map(f=>`<option value="${f.id}">${E(f.t.length>70?f.t.slice(0,68)+'…':f.t)}</option>`).join('')}</select><textarea data-ex="f${i}" style="min-height:76px;margin:6px 0 12px" placeholder="Information n°${i+1} (tu peux la reformuler)">${esc(x.faits[i])}</textarea>`).join('')}
+ <label class="f" for="xs">Explication symbolique : que représente ce que vous avez observé ?</label><textarea id="xs" data-ex="symbole" placeholder="Ce monument symbolise…">${esc(x.symbole)}</textarea>
+ <label class="f" for="xp">Pour moi, le devoir de mémoire, c’est…</label><textarea id="xp" data-ex="perso" style="min-height:80px" placeholder="Une phrase personnelle">${esc(x.perso)}</textarea>
+ <div class="row"><button class="btn ghost" data-a="xprev">👁 Aperçu</button><button class="btn or" data-a="xok">Terminer ➜</button></div><div class="fb" id="xfb"></div>
+ <canvas id="expc" class="exp-canvas" hidden></canvas></div>`;}
+
+function stepBilan(t){const m=medal(t),dur=(t.end||Date.now())-t.start;
+ return `<div class="card center"><h2>🎉 Mission accomplie !</h2><div style="font-size:3.4rem">${m.e}</div><p><b>Médaille ${m.n}</b> pour l’équipe ${E(t.nom)}</p>
+ <div class="stat"><div><b>${scoreOf(t)}</b><span class="small muted">points</span></div><div><b>${sealsOf(t).length}/${MISSIONS.length}</b><span class="small muted">sceaux</span></div><div><b>${fmtDur(dur)}</b><span class="small muted">durée</span></div></div>
+ <canvas id="expc" class="exp-canvas"></canvas>
+ <div class="row" style="justify-content:center"><button class="btn or" data-a="dlpng">⬇ Page d’exposition (PNG)</button><button class="btn" data-a="share">📤 Partager</button></div>
+ <div class="row" style="justify-content:center"><button class="btn ghost" data-a="dlteam">💾 Fichier équipe (pour l’enseignant)</button></div>
+ <p class="small muted">Envoie la page et le fichier équipe à ton enseignant (mail, ENT, AirDrop…).</p>
+ <div class="row" style="justify-content:center"><button class="btn ghost" data-a="hub">↩ Retour à la carte</button></div></div>`;}
+
+/* ---------- AIDE ---------- */
+function vAide(){
+ return bar('Règles & infos pratiques','',true)+`<main>
+ <div class="card"><h2>🎮 Comment jouer</h2><ul><li>Joue en équipe, <b>sur place</b> : les réponses sont dans le monument et autour.</li><li>6 missions dans l’ordre que tu veux (parcours conseillé : A → B → C → D → E). Les défis <b>essentiels</b> d’une mission te donnent son <b>sceau</b> ; les autres sont « pour aller plus loin ».</li><li>Un indice est sur place : lis la ligne « 🔎 Où chercher ». Introuvable ? Le <b>document de secours</b> coûte 4 pts.</li><li>Une erreur : −2 pts. Un indice : −3 pts. Tu gardes toujours au moins 40 % des points.</li><li>Les photos et réponses sont enregistrées <b>sur l’appareil</b>, même sans internet.</li><li>Avec les 6 sceaux, tu ouvres le <b>Livre d’or</b> et tu construis ta page d’exposition.</li></ul></div>
+ <div class="card"><h2>✅ Règles de visite</h2><p><b>Tu peux :</b> regarder, poser des questions, faire des photos sans flash, discuter, te reposer.</p><p><b>C’est interdit :</b> crier, courir, toucher les œuvres, fumer, manger et boire.</p><p class="muted small">D’après le livret de visite en FALC de l’Arc de Triomphe.</p></div>
+ <div class="card"><h2>🚇 Accès</h2><p>Un <b>tunnel piéton</b> permet de traverser le rond-point : il y a trop de voitures pour traverser. Il a 2 entrées : en haut de l’avenue des Champs-Élysées et en haut de l’avenue de la Grande-Armée. À la sortie, tu arrives sur le <b>parvis</b>.</p><p>Il y a un ascenseur pour les personnes qui ne peuvent pas monter les escaliers : demande à un agent. Pour atteindre le premier étage, il faut monter presque 200 marches.</p></div>
+ <div class="card"><h2>🤫 Près de la tombe</h2><p>La tombe du Soldat inconnu est un lieu de recueillement. Parle bas, ne marche pas sur la dalle, pas de selfie. Les missions s’adaptent aux espaces ouverts le jour de la visite : suis toujours les consignes de ton enseignant et des agents. La terrasse est un bonus.</p></div>
+ <p class="small muted center">${E(SIGN)}</p></main>`;}
+
+/* ---------- ESPACE ENSEIGNANT ---------- */
+function answerOf(d){
+ switch(d.type){
+  case 'qcm':return d.multi?d.a.map(i=>d.opts[i]).join(' · '):d.opts[d.a];
+  case 'num':return String(d.a);
+  case 'txt':return d.check==='dates1418'?'1914 et 1918':d.check==='battles'?'Un nom de bataille gravé (Austerlitz, Jemmapes, Marengo, Iéna, Wagram…) – liste de contrôle indicative':d.check==='generals'?'Un nom de général / maréchal gravé (Kléber, Marceau, Hoche, Lannes, Ney, Davout…) – liste indicative':'Une des avenues : Friedland, Hoche, Wagram, Mac-Mahon, Carnot, Foch, Victor-Hugo, Kléber, Iéna, Marceau';
+  case 'ordre':return d.items.map((x,i)=>(i+1)+'. '+x).join('  →  ');
+  case 'assoc':return d.pairs.map(p=>p[0]+' = '+p[1]).join(' | ');
+  case 'photo':return 'Preuve photographique (clé : '+d.key+')';
+  case 'libre':return d.attendu;
+  case 'silence':return 'Moment de recueillement (bonus)';
+ }}
+function vProf(){
+ if(!PROF_OK)return bar('Espace enseignant','',true)+`<main><div class="card"><h2>🔐 Accès enseignant</h2><input type="password" id="codein" inputmode="numeric" placeholder="Code" autocomplete="off"><div class="fb ko" id="codefb"></div><div class="row"><button class="btn" data-a="profok">Entrer</button></div></div></main>`;
+ const tab=view.tab||'corrige';
+ const tabs=`<div class="tabs">${[['corrige','Corrigé'],['fiche','Fiche de secours'],['teams','Équipes'],['guide','Déroulé'],['reg','Réglages']].map(x=>`<button class="chip${tab===x[0]?' on':''}" data-a="ptab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+ let b='';
+ if(tab==='corrige')b=MISSIONS.map(m=>`<details><summary>Mission ${m.roman} · ${E(m.titre)}</summary><p class="small muted">Espaces : ${m.zones.map(k=>ZONES[k].emoji+' '+k+' '+E(ZONES[k].nom)).join(' · ')}</p><p class="fb info"><b>Point pédagogique :</b> ${E(m.fiche.pedago)}</p>${m.defis.map(d=>`<p><b>${E(d.titre)}</b> <span class="muted small">(${d.pts} pts · espace ${d.zone}${d.core?' · essentiel':''}${d.bonus?' · bonus':''}${d.obs?' · sur place':''})</span><br>${E(d.q)}${d.ou?'<br><span class="small">🔎 '+E(d.ou)+'</span>':''}<br><span class="ans">${E(answerOf(d))}</span>${d.expl?`<br><span class="small muted">${E(d.expl)}</span>`:''}</p>`).join('')}</details>`).join('')+`<p class="small muted">Cadenas final : ${E(MISSIONS.map(m=>m.sceau.mots).join(' / '))} → « ${E(FINAL_PHRASE)} ».</p>`;
+ if(tab==='fiche')b=`<div class="card"><h3>📄 Fiche de secours</h3><p>Pour chaque défi à observer sur place : le <b>document</b> (à donner aux élèves si l’espace est fermé ou l’indice introuvable) et la <b>réponse</b>.</p><div class="row"><button class="btn or" data-a="printfiche" data-v="1">🖨 Fiche enseignant (documents + réponses)</button><button class="btn" data-a="printfiche" data-v="0">🖨 Documents seuls (élèves)</button></div><p class="small muted">Sur iPad : Imprimer › pincer l’aperçu pour enregistrer en PDF.</p></div>`;
+ if(tab==='teams'){const loc=Object.values(DB.teams),imp=Object.values(DB.imports);
+  const row=(t,src)=>`<tr><td><b>${E(t.nom)}</b><br><span class="muted">${E(roleOf(t).nom)}</span></td><td>${sealsOf(t).length}/${MISSIONS.length}</td><td>${scoreOf(t)}</td><td>${t.start?fmtDur((t.end||t.upd||t.start)-t.start):'–'}</td><td>${t.f&&t.f.expo&&t.f.expo.titre?'✓':'–'}</td><td><button class="btn small ghost" data-a="tans" data-id="${t.id}" data-src="${src}">Voir</button> <button class="btn small ghost" data-a="tdel" data-id="${t.id}" data-src="${src}">🗑</button></td></tr>`;
+  b=`<div class="card"><h3>Équipes de cet appareil</h3>${loc.length?`<table class="tb"><tr><th>Équipe</th><th>Sceaux</th><th>Pts</th><th>Durée</th><th>Page</th><th></th></tr>${loc.map(t=>row(t,'loc')).join('')}</table>`:'<p class="muted">Aucune équipe.</p>'}</div>
+  <div class="card"><h3>Fichiers équipes importés</h3><p class="small muted">Importe les fichiers « équipe » (.json) envoyés par les élèves pour voir leurs résultats et leurs pages.</p><input type="file" id="impf" accept=".json,application/json" multiple hidden><button class="btn" data-a="impick">📥 Importer des fichiers</button>${imp.length?`<table class="tb" style="margin-top:10px"><tr><th>Équipe</th><th>Sceaux</th><th>Pts</th><th>Durée</th><th>Page</th><th></th></tr>${imp.map(t=>row(t,'imp')).join('')}</table>`:''}</div>`;}
+ if(tab==='guide')b=`<div class="card"><h3>Déroulé conseillé (1 h 15 à 1 h 45)</h3><p><b>Avant (30 min)</b> : photo de l’Arc sans le nommer, 3 questions, réponses non corrigées (les élèves les saisissent dans l’appli, à l’étape « Avant la visite »).</p><p><b>Pendant</b> : 4 équipes (historiens, soldats et batailles, gardiens de la mémoire, citoyens et République), une mission prioritaire chacune, mais le carnet complet pour tous. Missions adaptables aux espaces accessibles ; la terrasse reste un bonus.</p><p><b>Après (45 min)</b> : restitution autour de la question finale. Chaque équipe présente un fait historique, un élément symbolique et une réflexion citoyenne ; production d’une page d’exposition numérique.</p><p class="small muted">Les réponses libres, la comparaison avant / après et les arguments du débat sont visibles par équipe (onglet Équipes › Voir).</p></div>
+ <div class="card"><h3>Évaluation possible</h3><p class="small">Observation · Connaissances · Argumentation · Coopération · Citoyenneté (cf. guide enseignant).</p></div>`;
+ if(tab==='reg')b=`<div class="card"><h3>Réglages de cet appareil</h3>
+ <label class="f" for="ncode">Code enseignant</label><input type="text" id="ncode" value="${esc(DB.settings.code)}" inputmode="numeric"><div class="row"><button class="btn small" data-a="savecode">Enregistrer le code</button></div>
+ <h4 style="margin:16px 0 4px">Espaces non accessibles aujourd’hui</h4><p class="small muted">Les défis des espaces cochés s’affichent avec leur document de secours, sans pénalité.</p>${['B','C','D','E'].map(k=>`<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" data-a="closedtoggle" data-k="${k}"${(DB.settings.closed||{})[k]?' checked':''} style="width:24px;height:24px"><span>${ZONES[k].emoji} ${k} · ${E(ZONES[k].nom)} fermé</span></label>`).join('')}
+ <div class="row"><button class="btn ghost" data-a="demo">🧪 Créer une équipe de démonstration (missions terminées)</button></div>
+ <div class="row"><button class="btn ghost" data-a="wipe" style="border-color:var(--ko);color:var(--ko)">⚠ Effacer toutes les données de l’appareil</button></div></div>`;
+ return bar('Espace enseignant','Corrigé & suivi',true)+`<main>${tabs}${b}</main>`;}
+
+/* ============ RENDU ============ */
+let silT=null,chronoT=null;
+function render(){
+ clearInterval(silT);
+ const V={home:vHome,new:vNew,charte:vCharte,avant:vAvant,hub:vHub,mission:vMission,final:vFinal,aide:vAide,prof:vProf};
+ if(['charte','avant','hub','mission','final'].includes(view.n)&&!T()){view={n:'home'};}
+ $('#app').innerHTML=(V[view.n]||vHome)();
+ if(view.n==='charte')bindCharte();
+ if(view.n==='final'&&view.step===5)setTimeout(()=>drawInto('expc'),50);
+ if(view.n==='final'&&view.step===4&&view.prev)setTimeout(()=>{const c=$('#expc');if(c){c.hidden=false;drawInto('expc');}},50);
+}
+function bindCharte(){const upd=()=>{$('#charteok').disabled=![...document.querySelectorAll('[data-ck]')].every(c=>c.checked);};document.querySelectorAll('[data-ck]').forEach(c=>c.addEventListener('change',upd));}
+setInterval(()=>{const t=T();const c=$('#chrono');if(c&&t&&t.start)c.textContent=fmtDur(Date.now()-t.start);const r=$('#rv');if(r)r.textContent=ravText(nextRavivage());},1000);
+
+/* ============ PAGE D'EXPOSITION (canvas) ============ */
+function loadImg(src){return new Promise(r=>{if(!src)return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function wrapLines(g,text,maxW){const out=[];String(text).split('\n').forEach(par=>{let line='';par.split(/\s+/).filter(Boolean).forEach(w=>{const test=line?line+' '+w:w;if(g.measureText(test).width>maxW&&line){out.push(line);line=w;}else line=test;});out.push(line);});return out;}
+function fitText(g,text,x,y,w,hMax,start,min,font,color,weight,italic){
+ let size=start,lines=[''],lh=size*1.3;
+ for(;size>=min;size-=2){g.font=`${italic?'italic ':''}${weight||'normal'} ${size}px ${font}`;lines=wrapLines(g,text,w);lh=size*1.3;if(lines.length*lh<=hMax)break;}
+ const max=Math.max(1,Math.floor(hMax/lh));if(lines.length>max){lines=lines.slice(0,max);lines[max-1]=lines[max-1].replace(/\s*\S*$/,'')+'…';}
+ g.fillStyle=color;g.textBaseline='top';g.textAlign='left';lines.forEach((l,i)=>g.fillText(l,x,y+i*lh));return y+lines.length*lh;}
+async function makeExpo(t,photoSrc,canvas){
+ const W=1240,H=1754,c=canvas||document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
+ const x=(t.f&&t.f.expo)||{titre:'',faits:['','',''],symbole:'',perso:''};
+ const SERIF='Georgia,"Times New Roman",serif',SANS='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+ const NUIT='#0e1b3d',OR='#9a6e1c',OR2='#e3b64f',MUT='#5b6178';
+ g.fillStyle='#f5f0e4';g.fillRect(0,0,W,H);
+ const gr=g.createLinearGradient(0,0,0,230);gr.addColorStop(0,'#1b2f63');gr.addColorStop(1,NUIT);g.fillStyle=gr;g.fillRect(0,0,W,230);
+ g.save();g.beginPath();g.rect(0,0,W,230);g.clip();g.translate(W/2,0);g.fillStyle='rgba(255,255,255,.06)';
+ for(let i=0;i<12;i++){g.beginPath();g.moveTo(0,0);const a1=i*30*Math.PI/180,a2=(i*30+15)*Math.PI/180;g.lineTo(Math.sin(a1)*1700,Math.cos(a1)*1700);g.lineTo(Math.sin(a2)*1700,Math.cos(a2)*1700);g.closePath();g.fill();}g.restore();
+ g.fillStyle='#2446a3';g.fillRect(0,230,W/3,12);g.fillStyle='#fff';g.fillRect(W/3,230,W/3,12);g.fillStyle='#c8283c';g.fillRect(2*W/3,230,W/3,12);
+ g.font=`bold 22px ${SANS}`;g.fillStyle=OR2;g.textBaseline='top';g.fillText('EXPOSITION NUMÉRIQUE · 3e CDSG · MÉMOIRE ET CITOYENNETÉ',70,34);
+ fitText(g,'L’Arc de Triomphe : de la gloire militaire à la mémoire nationale',70,78,1100,130,50,32,SERIF,'#fff','bold');
+ const r=roleOf(t);g.font=`bold 30px ${SANS}`;g.fillStyle=NUIT;g.fillText('Équipe '+t.nom+' — '+r.nom,100,266);
+ if(t.membres){g.font=`22px ${SANS}`;g.fillStyle=MUT;g.fillText(t.membres,100,304);}
+ fitText(g,x.titre||'Titre de la page',100,342,1040,96,60,36,SERIF,NUIT,'bold');
+ g.fillStyle=OR2;g.fillRect(100,444,1040,5);
+ // photo
+ const fx=100,fy=462,fw=1040,fh=500;
+ const img=await loadImg(photoSrc);
+ g.fillStyle=NUIT;g.fillRect(fx-8,fy-8,fw+16,fh+16);
+ if(img){const s=Math.max(fw/img.width,fh/img.height),sw=fw/s,sh=fh/s;g.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,fx,fy,fw,fh);}
+ else{const bg=g.createLinearGradient(0,fy,0,fy+fh);bg.addColorStop(0,'#1b2f63');bg.addColorStop(1,NUIT);g.fillStyle=bg;g.fillRect(fx,fy,fw,fh);
+  g.save();g.translate(fx+fw/2-170,fy+30);g.scale(3.4,3.4);g.fillStyle='#e8dcb8';g.fill(new Path2D(ARCPATH));g.fillRect(14,14,172,12);g.fillRect(10,26,180,9);g.fillStyle=OR2;g.beginPath();g.ellipse(100,134,8,16,0,0,7);g.fill();g.restore();}
+ g.strokeStyle=OR2;g.lineWidth=4;g.strokeRect(fx-8,fy-8,fw+16,fh+16);
+ const dt=new Date(t.start||Date.now()).toLocaleDateString('fr-FR');
+ g.font=`italic 20px ${SANS}`;g.fillStyle=MUT;g.fillText(img?'Photo : équipe '+t.nom+' · visite du '+dt:'Visite du '+dt,100,978);
+ // infos
+ const head=(txt,y)=>{g.font=`bold 24px ${SANS}`;g.fillStyle=OR;g.fillText(txt,100,y);};
+ head('TROIS INFORMATIONS HISTORIQUES',1012);
+ for(let i=0;i<3;i++){const y=1048+i*98;g.fillStyle=NUIT;g.beginPath();g.arc(124,y+26,24,0,7);g.fill();g.font=`bold 26px ${SERIF}`;g.fillStyle=OR2;g.textAlign='center';g.fillText(String(i+1),124,y+12);g.textAlign='left';
+  fitText(g,x.faits[i]||'…',170,y,970,92,27,19,SANS,'#1b2135');}
+ head('CE QUE CELA SYMBOLISE',1350);fitText(g,x.symbole||'…',100,1384,1040,128,27,19,SANS,'#1b2135');
+ head('POUR MOI, LE DEVOIR DE MÉMOIRE, C’EST…',1528);
+ g.font=`bold 84px ${SERIF}`;g.fillStyle=OR2;g.fillText('“',98,1556);
+ fitText(g,x.perso||'…',170,1566,970,102,28,20,SERIF,NUIT,'normal',true);
+ g.fillStyle=NUIT;g.fillRect(0,1684,W,70);
+ g.font=`19px ${SANS}`;g.fillStyle='#fff';g.fillText(SIGN,70,1696);g.font=`16px ${SANS}`;g.fillStyle='#c9d1ee';g.fillText('Sources : dossiers pédagogiques du Centre des monuments nationaux · livret FALC · Photos : élèves',70,1724);
+ return c;}
+async function photoFor(t,src){const k=t.f&&t.f.expo&&t.f.expo.photo;if(!k)return null;if(src==='imp')return kvGet('impphoto:'+t.id+':'+k);return PH[t.id+':'+k]||null;}
+async function drawInto(id,t,src){t=t||T();const c=document.getElementById(id);if(!c)return;await makeExpo(t,await photoFor(t,src),c);}
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},3000);}
+const slug=s=>norm(s).replace(/ /g,'-')||'equipe';
+const toBlob=(c,type,q)=>new Promise(r=>c.toBlob(r,type,q));
+function teamFile(t){const photos={};for(const k of Object.keys(t.photos||{}))if(PH[t.id+':'+k])photos[k]=PH[t.id+':'+k];return new Blob([JSON.stringify({app:'mission-arc-triomphe',v:1,exported:new Date().toISOString(),team:t,photos})],{type:'application/json'});}
+
+/* ============ ACTIONS ============ */
+function fbmsg(d,msg,cls){const f=document.getElementById('fb-'+d.id);if(f){f.className='fb '+(cls||'');f.innerHTML=msg;}}
+const A={
+ home(){go('home');},hub(){closeModal();go('hub');},aide(){go('aide',{from:view.n==='hub'?'hub':'home'});},
+ prof(){go('prof');},
+ back(){const to=view.from||(['mission','final'].includes(view.n)?'hub':'home');go(to);},
+ newteam(){go('new');},
+ pickrole(b){view.tn=($('#tn')||{}).value||'';view.tm=($('#tm')||{}).value||'';view.role=b.dataset.id;render();},
+ createteam(){const nom=($('#tn').value||'').trim(),mem=($('#tm').value||'').trim();if(nom.length<2)return toast('Donne un nom à ton équipe');if(!view.role)return toast('Choisis ton rôle');
+  const t=newTeam({nom,role:view.role,membres:mem});DB.current=t.id;save();go('charte');},
+ resume(b){openTeam(b.dataset.id);},
+ charteok(){T().charte=true;save();go(nextStep(T()));},
+ avantok(){T().avantDone=true;save();go(nextStep(T()));},avantskip(){T().avantDone=true;save();go(nextStep(T()));},
+ mission(b){go('mission',{id:b.dataset.id});},
+ final(){const t=T();go('final',{step:t.f.done?5:t.f.lock?2:1});},
+ toggle(b){const id=b.dataset.id;view.open=view.open===id?null:id;document.querySelectorAll('.defi').forEach(s=>{const o='d-'+view.open===s.id;s.querySelector('.defi-b').hidden=!o;s.querySelector('.defi-h').setAttribute('aria-expanded',o);});},
+ opt(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id),i=+b.dataset.i;s.sel=s.sel||[];
+  if(d.multi){s.sel=s.sel.includes(i)?s.sel.filter(x=>x!==i):s.sel.concat(i);b.classList.toggle('sel');}
+  else{s.sel=[i];b.parentElement.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));b.classList.add('sel');}save();},
+ hint(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id);if((s.hints||0)<d.hints.length){s.hints=(s.hints||0)+1;save();refresh(d);}},
+ tvalid(b){const d=ALLDEFIS[b.dataset.id];askCode(()=>win(d,{teacher:true}));},
+ check(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id);
+  if(d.type==='libre'){const v=(s.val||'').trim();if(v.length<d.min)return fbmsg(d,'Encore un effort : '+(d.min-v.length)+' caractères de plus.','info');return win(d);}
+  if(d.type==='qcm'&&!(s.sel&&s.sel.length))return fbmsg(d,'Choisis une réponse.','info');
+  if((d.type==='txt'||d.type==='num')&&!String(s.val||'').trim())return fbmsg(d,'Écris ta réponse.','info');
+  if(d.type==='ordre'&&(s.seq||[]).length<d.items.length)return fbmsg(d,'Place d’abord les '+d.items.length+' cartes dans ta frise.','info');
+  if(d.type==='assoc'&&Object.values(s.asel||{}).filter(v=>v!=='').length<d.pairs.length)return fbmsg(d,'Associe chaque ligne.','info');
+  if(CHECKS[d.type](d,s))return win(d);
+  s.wrong=(s.wrong||0)+1;let msg='❌ Pas tout à fait (−2 pts). Réessaie !';
+  if(d.type==='qcm'&&!d.multi){s.bad=(s.bad||[]).concat(s.sel);s.sel=[];}
+  if(d.type==='ordre'){s.okpos=s.seq.map((v,i)=>v===i);msg='❌ '+s.okpos.filter(Boolean).length+' carte(s) bien placée(s) sur '+d.items.length+' (en vert). Touche une carte rouge pour la retirer et réessayer.';}
+  if(d.type==='assoc'){const n=d.pairs.filter((p,i)=>String(s.asel[i])===String(i)).length;msg='❌ '+n+' association(s) juste(s) sur '+d.pairs.length+'.';}
+  if(d.type==='txt'){msg=d.check==='avenues'&&/champs|grande/.test(norm(s.val))?'Cherche une autre avenue que les Champs-Élysées et la Grande-Armée.':'❌ Non reconnu : regarde bien sur place et vérifie l’orthographe, ou demande une validation à l’enseignant.';}
+  save();refresh(d,msg,'ko');},
+ ordadd(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id);s.seq=(s.seq||[]).concat(+b.dataset.i);s.okpos=null;save();refresh(d);},
+ ordrm(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id);s.seq=(s.seq||[]).slice(0,+b.dataset.p);s.okpos=null;save();refresh(d);},
+ secours(b){const d=ALLDEFIS[b.dataset.id],s=S(d.id);if(!s.secours){s.secours=1;save();refresh(d);}},
+ gallery(b){const f=document.querySelector(`[data-gal="${b.dataset.id}"]`);f&&f.click();},
+ printfiche(b){printFiche(b.dataset.v==='1');},
+ closedtoggle(b){DB.settings.closed=DB.settings.closed||{};DB.settings.closed[b.dataset.k]=b.checked;save();toast(b.checked?'Espace '+b.dataset.k+' marqué fermé':'Espace '+b.dataset.k+' ouvert');},
+ shoot(b){const f=document.querySelector(`[data-file="${b.dataset.id}"]:not([data-gal])`);f&&f.click();},
+ silstart(b){const d=ALLDEFIS[b.dataset.id];let n=d.secs;const el=document.getElementById('sil-'+d.id);b.disabled=true;clearInterval(silT);
+  silT=setInterval(()=>{n--;if(el)el.textContent=n;if(n<=0){clearInterval(silT);win(d);}},1000);},
+ fiche(b){sealModal(MISSIONS.find(m=>m.id===b.dataset.id));},
+ sealback(){closeModal();REQ_ALL_DONE()?go('final',{step:1}):go('hub');},
+ closemodal(){closeModal();},
+ codeok(){const v=($('#codein')||{}).value;if(v===DB.settings.code){closeModal();const f=ASK_THEN;ASK_THEN=null;f&&f();}else{$('#codefb').textContent='Code incorrect.';}},
+ profok(){if(($('#codein')||{}).value===DB.settings.code){PROF_OK=true;render();}else $('#codefb').textContent='Code incorrect.';},
+ ptab(b){view.tab=b.dataset.v;render();},
+ /* ----- final ----- */
+ fstep(b){go('final',{step:+b.dataset.s});},
+ lockadd(b){const t=T();t.f.seq=(t.f.seq||[]).concat(+b.dataset.i);save();render();},
+ lockrm(b){const t=T();t.f.seq.splice(+b.dataset.p,1);save();render();},
+ lockclear(){T().f.seq=[];save();render();},
+ lockcheck(){const t=T(),ok=(t.f.seq||[]).join()===MISSIONS.map((_,i)=>i).join();
+  if(ok){t.f.lock=true;t.bonus.lock=Math.max(10,FINAL_BONUS.lock-2*(t.f.lw||0));save();render();}
+  else{t.f.lw=(t.f.lw||0)+1;save();const f=$('#lockfb');f.className='fb ko';f.textContent='❌ Le cadenas reste fermé. Relis les fragments : la phrase doit avoir un sens (−2 pts).';}},
+ apresok(){const t=T();if((t.f.apres||'').trim().length<20){const f=$('#apfb');f.className='fb info';f.textContent='Écris au moins une phrase (20 caractères).';return;}t.bonus.apres=FINAL_BONUS.apres;save();go('final',{step:3});},
+ dpos(b){const d=T().f.debat;d.pos=b.dataset.v;d.args=[];save();render();},
+ darg(b){const d=T().f.debat,list=d.pos==='oui'?DEBAT.oui:DEBAT.nuance,a=list[+b.dataset.i];
+  if(d.args.includes(a))d.args=d.args.filter(x=>x!==a);else{if(d.args.length>=2)d.args.shift();d.args.push(a);}save();render();},
+ debatok(){const t=T(),d=t.f.debat;if(!d.pos||!(d.args.length||(d.own||'').trim().length>=10)){const f=$('#dbfb');f.className='fb info';f.textContent='Choisis ta position et au moins un argument.';return;}t.bonus.debat=FINAL_BONUS.debat;save();go('final',{step:4});},
+ xphoto(b){T().f.expo.photo=b.dataset.k;save();view.prev=!$('#expc').hidden;render();},
+ async xprev(){const c=$('#expc');c.hidden=false;view.prev=true;await drawInto('expc');c.scrollIntoView({behavior:'smooth',block:'nearest'});},
+ xok(){const t=T(),x=t.f.expo,f=$('#xfb');f.className='fb info';
+  if((x.titre||'').trim().length<3)return f.textContent='Donne un titre à ta page.';
+  if(x.faits.some(v=>(v||'').trim().length<15))return f.textContent='Complète les trois informations historiques (une phrase chacune).';
+  if((x.symbole||'').trim().length<20)return f.textContent='Complète l’explication symbolique.';
+  if((x.perso||'').trim().length<15)return f.textContent='Écris ta phrase personnelle sur le devoir de mémoire.';
+  t.bonus.expo=FINAL_BONUS.expo;t.f.done=true;if(!t.end)t.end=Date.now();save();go('final',{step:5});},
+ async dlpng(){const t=T(),c=await makeExpo(t,await photoFor(t));const b=await toBlob(c,'image/png');dl(b,'arc-de-triomphe_'+slug(t.nom)+'.png');},
+ async share(){const t=T(),c=await makeExpo(t,await photoFor(t)),b=await toBlob(c,'image/png'),file=new File([b],'arc-de-triomphe_'+slug(t.nom)+'.png',{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:APPNAME});}catch(e){}}else{dl(b,file.name);toast('Partage indisponible : image téléchargée');}},
+ dlteam(){const t=T();dl(teamFile(t),'equipe_'+slug(t.nom)+'.json');},
+ /* ----- prof ----- */
+ impick(){$('#impf').click();},
+ savecode(){const v=($('#ncode').value||'').trim();if(v.length<3)return toast('Code trop court');DB.settings.code=v;save();toast('Code enregistré');},
+ demo(){const id=rid();const t=DB.teams[id]={id,nom:'DÉMO',role:'hist',membres:'Élèves test',created:Date.now(),d:{},sceaux:{},photos:{},bonus:{equipe:EQUIPE_BONUS},f:{},avant:['Un grand arc à Paris','Pour célébrer les victoires','Pour se souvenir'],avantDone:true,charte:true,start:Date.now()-2400000,end:null};
+  MISSIONS.forEach(m=>{m.defis.forEach(d=>{t.d[d.id]={done:true,pts:d.pts,wrong:0,hints:0,val:d.type==='libre'?'Réponse de démonstration suffisamment longue pour valider.':undefined};});t.sceaux[m.id]=Date.now();});
+  t.upd=Date.now();save();render();toast('Équipe DÉMO créée');},
+ wipe(){if(!confirm('Effacer toutes les équipes, photos et réglages de cet appareil ?'))return;try{localStorage.removeItem(LS_KEY);}catch(e){}try{indexedDB.deleteDatabase('mat');}catch(e){}setTimeout(()=>location.reload(),300);},
+ tdel(b){if(!confirm('Supprimer cette équipe ?'))return;const id=b.dataset.id;if(b.dataset.src==='loc'){const t=DB.teams[id];Object.keys(t.photos||{}).forEach(k=>kvDel('photo:'+id+':'+k));delete DB.teams[id];if(DB.current===id)DB.current=null;}else{const t=DB.imports[id];Object.keys(t.photos||{}).forEach(k=>kvDel('impphoto:'+id+':'+k));delete DB.imports[id];}save();render();},
+ tans(b){const t=(b.dataset.src==='loc'?DB.teams:DB.imports)[b.dataset.id];if(!t)return;
+  const libres=MISSIONS.flatMap(m=>m.defis.filter(d=>d.type==='libre'&&t.d[d.id]&&t.d[d.id].val).map(d=>`<p class="small"><b>${E(d.titre)}</b> <span class="muted">(${E(d.q)})</span><br>« ${E(t.d[d.id].val)} »</p>`)).join('');
+  const x=t.f&&t.f.expo,dbt=t.f&&t.f.debat;
+  modal(`<h3>${E(t.nom)} · ${E(roleOf(t).nom)}</h3><p class="small muted">${E(t.membres||'')} · ${scoreOf(t)} pts · ${sealsOf(t).length}/5 sceaux</p>
+  <h4>Avant / après</h4>${AVANT_Q.map((q,i)=>`<p class="small"><b>${E(q)}</b><br>${t.avant&&t.avant[i]?'« '+E(t.avant[i])+' »':'–'}</p>`).join('')}<p class="small"><b>Ce qui a changé :</b> ${t.f&&t.f.apres?'« '+E(t.f.apres)+' »':'–'}</p>
+  <h4>Réponses libres</h4>${libres||'<p class="muted small">Aucune.</p>'}
+  <h4>Débat</h4>${dbt&&dbt.pos?`<p class="small"><b>${dbt.pos==='oui'?'Oui, clairement':'Oui, mais à nuancer'}</b><br>${(dbt.args||[]).map(a=>'• '+E(a)).join('<br>')}<br>${dbt.own?'« '+E(dbt.own)+' »':''}</p>`:'<p class="muted small">–</p>'}
+  <h4>Page d’exposition</h4>${x&&x.titre?`<canvas id="tcan" class="exp-canvas"></canvas>`:'<p class="muted small">Pas encore réalisée.</p>'}
+  <div class="row"><button class="btn ghost" data-a="closemodal">Fermer</button></div>`);
+  if(x&&x.titre)drawInto('tcan',t,b.dataset.src==='imp'?'imp':null);}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const f=A[b.dataset.a];if(f){if(b.tagName==='A')e.preventDefault();f(b,e);}});
+document.addEventListener('input',e=>{const el=e.target,t=T();
+ if(el.dataset.in){const d=ALLDEFIS[el.dataset.in],s=S(d.id);s.val=el.value;if(d.type==='libre'){const c=document.getElementById('cnt-'+d.id);if(c)c.textContent=el.value.trim().length+'/'+d.min+' caractères minimum · réponse libre, relue par ton enseignant';}save();}
+ else if(el.dataset.av!==undefined){t.avant[+el.dataset.av]=el.value;save();}
+ else if(el.dataset.fa){if(el.dataset.fa==='apres')t.f.apres=el.value;else t.f.debat.own=el.value;save();}
+ else if(el.dataset.ex){const x=t.f.expo,k=el.dataset.ex;if(/^f\d$/.test(k))x.faits[+k[1]]=el.value;else x[k]=el.value;save();clearTimeout(window._pv);window._pv=setTimeout(()=>{const c=$('#expc');if(c&&!c.hidden)drawInto('expc');},600);}
+});
+document.addEventListener('change',async e=>{const el=e.target,t=T();
+ if(el.dataset.as){const d=ALLDEFIS[el.dataset.as],s=S(d.id);s.asel=s.asel||{};s.asel[el.dataset.i]=el.value;save();}
+ else if(el.dataset.fs!==undefined){const f=ALLFAITS.find(x=>x.id===el.value);if(f){const i=+el.dataset.fs;t.f.expo.faits[i]=f.t;const ta=document.querySelector(`[data-ex="f${i}"]`);if(ta)ta.value=f.t;save();}}
+ else if(el.dataset.file){const d=ALLDEFIS[el.dataset.file],file=el.files&&el.files[0];if(!file)return;
+  try{const data=await fileToDataURL(file),k=t.id+':'+d.key;PH[k]=data;await kvSet('photo:'+k,data);t.photos[d.key]=true;save();
+   const s=S(d.id);if(s.done){refresh(d);}else win(d);}catch(err){fbmsg(d,'Photo illisible, réessaie.','ko');}}
+ else if(el.id==='impf'){let n=0;for(const f of el.files){try{const j=JSON.parse(await f.text());if(j.app!=='mission-arc-triomphe'||!j.team)continue;const tm=j.team;tm.photos=tm.photos||{};DB.imports[tm.id]=tm;for(const k of Object.keys(j.photos||{}))await kvSet('impphoto:'+tm.id+':'+k,j.photos[k]);n++;}catch(err){}}save();toast(n+' fichier(s) importé(s)');render();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='codein'){const b=$('[data-a="codeok"]')||$('[data-a="profok"]');b&&b.click();}});
+
+/* ============ DÉMARRAGE ============ */
+async function init(){
+ load();await idbOpen();
+ if(DB.current&&DB.teams[DB.current])await loadPhotos(T());else DB.current=null;
+ try{history.replaceState({v:view},'');}catch(e){}
+ render();
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist();}catch(e){}
+ if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').then(r=>{r.update&&r.update();return navigator.serviceWorker.ready;}).then(()=>{offlineReady=true;if(view.n==='home')render();}).catch(()=>{});}
+}
+init();
+
+
+</script>
+</body>
+</html>
